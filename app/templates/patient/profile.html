@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}个人信息 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">个人信息</h1>
+    <a href="{{ url_for('patient.edit_profile') }}" class="btn btn-primary">
+        <i class="bi bi-pencil"></i> 编辑信息
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <table class="table table-borderless">
+                    <tbody>
+                        <tr>
+                            <td style="width: 120px;"><strong>患者编号</strong></td>
+                            <td>{{ patient.patient_number }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>姓名</strong></td>
+                            <td>{{ patient.name }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>性别</strong></td>
+                            <td>{{ patient.gender or '--' }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>出生日期</strong></td>
+                            <td>{{ patient.birthday.strftime('%Y-%m-%d') if patient.birthday else '--' }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>身份证号</strong></td>
+                            <td>{{ patient.id_card or '--' }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>联系电话</strong></td>
+                            <td>{{ patient.phone or '--' }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <table class="table table-borderless">
+                    <tbody>
+                        <tr>
+                            <td style="width: 120px;"><strong>现住址</strong></td>
+                            <td>{{ patient.address or '--' }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>紧急联系人</strong></td>
+                            <td>{{ patient.emergency_contact or '--' }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>紧急联系电话</strong></td>
+                            <td>{{ patient.emergency_phone or '--' }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>血型</strong></td>
+                            <td>{{ patient.blood_type or '--' }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>过敏史</strong></td>
+                            <td>{{ patient.allergy_history or '--' }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>既往病史</strong></td>
+                            <td>{{ patient.past_history or '--' }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

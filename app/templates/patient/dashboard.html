@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}患者仪表板 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">患者仪表板</h1>
+</div>
+
+<div class="row">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card bg-primary text-white">
+            <div class="card-body">
+                <div class="icon"><i class="bi bi-calendar-check"></i></div>
+                <div class="value">{{ upcoming_appointments|length }}</div>
+                <div class="label">待就诊</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card bg-success text-white">
+            <div class="card-body">
+                <div class="icon"><i class="bi bi-file-medical"></i></div>
+                <div class="value">--</div>
+                <div class="label">就诊记录</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card bg-info text-white">
+            <div class="card-body">
+                <div class="icon"><i class="bi bi-credit-card"></i></div>
+                <div class="value">--</div>
+                <div class="label">待缴费</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card bg-warning text-white">
+            <div class="card-body">
+                <div class="icon"><i class="bi bi-clipboard-pulse"></i></div>
+                <div class="value">--</div>
+                <div class="label">检查报告</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-calendar"></i> 近期预约</span>
+                <a href="{{ url_for('patient.appointments') }}" class="btn btn-outline-primary btn-sm">查看全部</a>
+            </div>
+            <div class="card-body">
+                {% if upcoming_appointments %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>预约号</th>
+                                <th>医生</th>
+                                <th>日期</th>
+                                <th>时段</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for appt in upcoming_appointments %}
+                            <tr>
+                                <td>{{ appt.appointment_number }}</td>
+                                <td>{{ appt.doctor.name if appt.doctor else '--' }}</td>
+                                <td>{{ appt.appointment_date.strftime('%Y-%m-%d') }}</td>
+                                <td>{{ appt.time_slot }}</td>
+                                <td><span class="badge status-{{ appt.status }}">{{ appt.status }}</span></td>
+                                <td>
+                                    <a href="{{ url_for('patient.appointment_detail', appointment_id=appt.id) }}" class="btn btn-outline-primary btn-sm">详情</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-calendar-x" style="font-size: 3rem;"></i>
+                    <p class="mt-3">暂无近期预约</p>
+                    <a href="{{ url_for('appointment.create') }}" class="btn btn-primary mt-2">
+                        <i class="bi bi-calendar-plus"></i> 立即预约
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-lightning"></i> 快捷操作
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('appointment.create') }}" class="btn btn-primary">
+                        <i class="bi bi-calendar-plus"></i> 预约挂号
+                    </a>
+                    <a href="{{ url_for('patient.appointments') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-calendar"></i> 我的预约
+                    </a>
+                    <a href="{{ url_for('patient.medical_records') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-file-medical"></i> 就诊记录
+                    </a>
+                    <a href="{{ url_for('patient.profile') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-person"></i> 个人信息
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

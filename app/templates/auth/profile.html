@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}个人资料 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">个人资料</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <div class="rounded-circle bg-primary text-white mx-auto mb-3" style="width: 100px; height: 100px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem;">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+                <h4>{{ current_user.username }}</h4>
+                <p class="text-muted">
+                    {% if current_user.role == 'admin' %}
+                    <span class="badge bg-danger">管理员</span>
+                    {% elif current_user.role == 'doctor' %}
+                    <span class="badge bg-primary">医生</span>
+                    {% else %}
+                    <span class="badge bg-secondary">患者</span>
+                    {% endif %}
+                </p>
+                <p class="text-muted small">邮箱：{{ current_user.email }}</p>
+                <p class="text-muted small">注册时间：{{ current_user.created_at.strftime('%Y-%m-%d') }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-envelope"></i> 修改邮箱
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label">当前邮箱</label>
+                        <input type="email" class="form-control" value="{{ current_user.email }}" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">新邮箱</label>
+                        <input type="email" class="form-control" name="email" value="{{ current_user.email }}">
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> 更新邮箱
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-lock"></i> 修改密码
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label">当前密码</label>
+                        <input type="password" class="form-control" name="current_password" placeholder="请输入当前密码">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">新密码</label>
+                            <input type="password" class="form-control" name="new_password" placeholder="请输入新密码">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">确认新密码</label>
+                            <input type="password" class="form-control" placeholder="请再次输入新密码">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-key"></i> 修改密码
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
