@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}入院登记 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{{ url_for('hospitalization.index') }}" class="btn btn-outline-secondary btn-sm me-2">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+        <span class="h4"><i class="bi bi-person-plus"></i> 入院登记</span>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    <h5 class="card-title mb-4">患者信息</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">患者 <span class="text-danger">*</span></label>
+                                <select class="form-select" name="patient_id" required>
+                                    <option value="">请选择患者</option>
+                                    {% for p in patients %}
+                                    <option value="{{ p.id }}">{{ p.name }} - {{ p.id_card or p.phone or '无联系方式' }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">主治医生 <span class="text-danger">*</span></label>
+                                <select class="form-select" name="doctor_id" required>
+                                    <option value="">请选择医生</option>
+                                    {% for d in doctors %}
+                                    <option value="{{ d.id }}">{{ d.name }} - {{ d.department.name if d.department else '无科室' }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h5 class="card-title mb-4 mt-5">入院信息</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">床位 <span class="text-danger">*</span></label>
+                                <select class="form-select" name="bed_id" required>
+                                    <option value="">请选择床位</option>
+                                    {% for b in available_beds %}
+                                    <option value="{{ b.id }}">
+                                        {{ b.bed_number }} - 
+                                        {{ b.department.name if b.department else '无科室' }}
+                                        ({{ b.room_number or '无房间' }})
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">入院日期</label>
+                                <input type="date" class="form-control" name="admission_date">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">预计出院日期</label>
+                                <input type="date" class="form-control" name="expected_discharge_date">
+                            </div>
+                        </div>
+                    </div>
+
+                    <h5 class="card-title mb-4 mt-5">诊断信息</h5>
+                    <div class="mb-3">
+                        <label class="form-label">入院诊断 <span class="text-danger">*</span></label>
+                        <textarea class="form-control" name="admission_diagnosis" rows="3" required placeholder="请输入入院诊断..."></textarea>
+                    </div>
+
+                    <h5 class="card-title mb-4 mt-5">其他信息</h5>
+                    <div class="mb-3">
+                        <label class="form-label">备注</label>
+                        <textarea class="form-control" name="notes" rows="2" placeholder="其他备注信息"></textarea>
+                    </div>
+
+                    <div class="border-top pt-3">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> 完成登记
+                        </button>
+                        <a href="{{ url_for('hospitalization.index') }}" class="btn btn-outline-secondary ms-2">
+                            取消
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

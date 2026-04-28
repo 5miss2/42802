@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}处方管理 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-receipt"></i> 处方管理</h3>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">状态筛选</label>
+                <select class="form-select" name="status" onchange="this.form.submit()">
+                    <option value="all" {% if current_status == 'all' %}selected{% endif %}>全部</option>
+                    <option value="pending" {% if current_status == 'pending' %}selected{% endif %}>待发药</option>
+                    <option value="dispensed" {% if current_status == 'dispensed' %}selected{% endif %}>已发药</option>
+                    <option value="cancelled" {% if current_status == 'cancelled' %}selected{% endif %}>已取消</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">搜索</label>
+                <div class="input-group">
+                    <input type="text" class="form-control" name="search" value="{{ search or '' }}" placeholder="处方编号/患者姓名">
+                    <button class="btn btn-primary" type="submit">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <a href="{{ url_for('pharmacy.prescriptions') }}" class="btn btn-outline-secondary">
+                    重置
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>处方编号</th>
+                    <th>患者</th>
+                    <th>开方医生</th>
+                    <th>药品数量</th>
+                    <th>金额</th>
+                    <th>开方时间</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in prescriptions %}
+                <tr>
+                    <td><strong>{{ p.prescription_number }}</strong></td>
+                    <td>{{ p.patient.name if p.patient else '-' }}</td>
+                    <td>{{ p.doctor.name if p.doctor else '-' }}</td>
+                    <td>{{ p.items|length }} 种</td>
+                    <td><strong class="text-primary">¥{{ '%.2f'|format(p.total_amount) }}</strong></td>
+                    <td>{{ p.created_at.strftime('%Y-%m-%d %H:%M') if p.created_at else '-' }}</td>
+                    <td>
+                        {% if p.status == 'pending' %}
+                        <span class="badge status-pending">待发药</span>
+                        {% elif p.status == 'dispensed' %}
+                        <span class="badge status-completed">已发药</span>
+                        {% elif p.status == 'cancelled' %}
+                        <span class="badge bg-secondary">已取消</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('pharmacy.prescription_detail', pres_id=p.id) }}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        {% if p.status == 'pending' %}
+                        <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#dispenseModal{{ p.id }}">
+                            <i class="bi bi-handbag"></i> 发药
+                        </button>
+                        <div class="modal fade" id="dispenseModal{{ p.id }}" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">确认发药</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p>确定要为此处方发药吗？</p>
+                                        <p class="text-muted">处方编号：{{ p.prescription_number }}</p>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                                        <form action="{{ url_for('pharmacy.dispense_prescription', pres_id=p.id) }}" method="post">
+                                            <button type="submit" class="btn btn-success">确认发药</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-5">暂无处方数据</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if pagination.pages > 1 %}
+    <div class="card-footer">
+        <nav>
+            <ul class="pagination justify-content-center mb-0">
+                {% if pagination.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('pharmacy.prescriptions', page=pagination.prev_num, status=current_status, search=search) }}">上一页</a>
+                </li>
+                {% endif %}
+                
+                {% for page_num in pagination.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num == pagination.page %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                        {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('pharmacy.prescriptions', page=page_num, status=current_status, search=search) }}">{{ page_num }}</a>
+                        </li>
+                        {% endif %}
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if pagination.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('pharmacy.prescriptions', page=pagination.next_num, status=current_status, search=search) }}">下一页</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

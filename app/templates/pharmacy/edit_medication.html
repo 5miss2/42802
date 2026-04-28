@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}编辑药品 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{{ url_for('pharmacy.medication_detail', med_id=medication.id) }}" class="btn btn-outline-secondary btn-sm me-2">
+            <i class="bi bi-arrow-left"></i> 返回药品详情
+        </a>
+        <span class="h4"><i class="bi bi-pencil"></i> 编辑药品</span>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            <h5 class="card-title mb-4">基本信息</h5>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">药品编码</label>
+                        <input type="text" class="form-control" value="{{ medication.code }}" readonly>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">药品名称 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="name" value="{{ medication.name }}" required placeholder="药品名称">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">通用名</label>
+                        <input type="text" class="form-control" name="generic_name" value="{{ medication.generic_name or '' }}" placeholder="通用名">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">分类</label>
+                        <select class="form-select" name="category">
+                            <option value="">请选择</option>
+                            <option value="抗生素" {% if medication.category == '抗生素' %}selected{% endif %}>抗生素</option>
+                            <option value="解热镇痛药" {% if medication.category == '解热镇痛药' %}selected{% endif %}>解热镇痛药</option>
+                            <option value="心血管用药" {% if medication.category == '心血管用药' %}selected{% endif %}>心血管用药</option>
+                            <option value="消化系统用药" {% if medication.category == '消化系统用药' %}selected{% endif %}>消化系统用药</option>
+                            <option value="呼吸系统用药" {% if medication.category == '呼吸系统用药' %}selected{% endif %}>呼吸系统用药</option>
+                            <option value="抗过敏药" {% if medication.category == '抗过敏药' %}selected{% endif %}>抗过敏药</option>
+                            <option value="维生素" {% if medication.category == '维生素' %}selected{% endif %}>维生素</option>
+                            <option value="其他" {% if medication.category == '其他' %}selected{% endif %}>其他</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">生产厂家</label>
+                        <input type="text" class="form-control" name="manufacturer" value="{{ medication.manufacturer or '' }}" placeholder="生产厂家">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">规格</label>
+                        <input type="text" class="form-control" name="unit" value="{{ medication.unit }}" placeholder="如：盒、瓶、支">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">单价 <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" name="price" step="0.01" min="0" value="{{ medication.price }}" required placeholder="单价">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">库存数量</label>
+                        <input type="number" class="form-control" name="stock_quantity" min="0" value="{{ medication.stock_quantity }}" placeholder="库存数量">
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">最低库存</label>
+                        <input type="number" class="form-control" name="minimum_stock" min="0" value="{{ medication.minimum_stock }}" placeholder="最低库存">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">是否处方药</label>
+                        <div class="form-check mt-2">
+                            <input class="form-check-input" type="checkbox" name="is_prescription" id="is_prescription" {% if medication.is_prescription %}checked{% endif %}>
+                            <label class="form-check-label" for="is_prescription">是处方药</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">是否可用</label>
+                        <div class="form-check mt-2">
+                            <input class="form-check-input" type="checkbox" name="is_active" id="is_active" {% if medication.is_active %}checked{% endif %}>
+                            <label class="form-check-label" for="is_active">可用</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h5 class="card-title mb-4 mt-5">用药说明</h5>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">用法用量</label>
+                        <textarea class="form-control" name="usage_instructions" rows="2" placeholder="用法用量说明">{{ medication.usage_instructions or '' }}</textarea>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">副作用</label>
+                        <textarea class="form-control" name="side_effects" rows="2" placeholder="副作用说明">{{ medication.side_effects or '' }}</textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">禁忌症</label>
+                        <textarea class="form-control" name="contraindications" rows="2" placeholder="禁忌症说明">{{ medication.contraindications or '' }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-top pt-3 mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> 保存修改
+                </button>
+                <a href="{{ url_for('pharmacy.medication_detail', med_id=medication.id) }}" class="btn btn-outline-secondary ms-2">
+                    取消
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

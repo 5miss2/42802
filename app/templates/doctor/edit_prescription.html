@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}编辑处方 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{{ url_for('doctor.prescription_detail', prescription_id=prescription.id) }}" class="btn btn-outline-secondary btn-sm me-2">
+            <i class="bi bi-arrow-left"></i> 返回处方详情
+        </a>
+        <span class="h4"><i class="bi bi-receipt"></i> 编辑处方</span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> 处方信息
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td style="width: 120px;">处方号</td>
+                        <td><strong>{{ prescription.prescription_number }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>开具日期</td>
+                        <td>{{ prescription.prescription_date.strftime('%Y-%m-%d') if prescription.prescription_date else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>患者</td>
+                        <td>{{ prescription.patient.name if prescription.patient else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>医生</td>
+                        <td>{{ prescription.doctor.name if prescription.doctor else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>状态</td>
+                        <td>
+                            {% if prescription.status == 'pending' %}
+                            <span class="badge status-draft">待提交</span>
+                            {% elif prescription.status == 'submitted' %}
+                            <span class="badge status-submitted">已提交</span>
+                            {% elif prescription.status == 'dispensed' %}
+                            <span class="badge status-dispensed">已配药</span>
+                            {% elif prescription.status == 'cancelled' %}
+                            <span class="badge status-cancelled">已取消</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-capsule"></i> 处方药品</span>
+            </div>
+            <div class="card-body">
+                {% if items %}
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>药品名称</th>
+                                <th>规格</th>
+                                <th>数量</th>
+                                <th>单价</th>
+                                <th>金额</th>
+                                <th>用法用量</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td><strong>{{ item.medication.name }}</strong></td>
+                                <td>{{ item.medication.unit }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>¥{{ '%.2f'|format(item.unit_price) }}</td>
+                                <td><strong>¥{{ '%.2f'|format(item.quantity * item.unit_price) }}</strong></td>
+                                <td>
+                                    <small>
+                                        {% if item.dosage %}剂量: {{ item.dosage }}<br>{% endif %}
+                                        {% if item.frequency %}频次: {{ item.frequency }}<br>{% endif %}
+                                        {% if item.duration %}疗程: {{ item.duration }}<br>{% endif %}
+                                        {% if item.instructions %}说明: {{ item.instructions }}{% endif %}
+                                    </small>
+                                </td>
+                                <td>
+                                    <form action="{{ url_for('doctor.edit_prescription', prescription_id=prescription.id) }}" method="post" class="d-inline">
+                                        <input type="hidden" name="action" value="remove_item">
+                                        <input type="hidden" name="item_id" value="{{ item.id }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('确定要移除此药品吗？')">
+                                            <i class="bi bi-x"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-light">
+                                <td colspan="4" class="text-end"><strong>合计金额:</strong></td>
+                                <td colspan="3"><strong class="text-primary">¥{{ '%.2f'|format(prescription.get_total_amount()) }}</strong></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">暂无药品，请添加药品</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-plus-circle"></i> 添加药品
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('doctor.edit_prescription', prescription_id=prescription.id) }}" method="post">
+                    <input type="hidden" name="action" value="add_item">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label">药品 <span class="text-danger">*</span></label>
+                                <select class="form-select" name="medication_id" required>
+                                    <option value="">请选择药品</option>
+                                    {% for med in medications %}
+                                    <option value="{{ med.id }}">{{ med.name }} ({{ med.unit }}) - ¥{{ '%.2f'|format(med.price) }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="mb-3">
+                                <label class="form-label">数量 <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" name="quantity" min="1" value="1" required>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="mb-3">
+                                <label class="form-label">剂量</label>
+                                <input type="text" class="form-control" name="dosage" placeholder="如：每次1片">
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="mb-3">
+                                <label class="form-label">频次</label>
+                                <input type="text" class="form-control" name="frequency" placeholder="如：每日3次">
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="mb-3">
+                                <label class="form-label">疗程</label>
+                                <input type="text" class="form-control" name="duration" placeholder="如：7天">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">用药说明</label>
+                        <textarea class="form-control" name="instructions" rows="1" placeholder="特殊用药说明"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-plus"></i> 添加药品
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-check-circle"></i> 提交处方
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('doctor.edit_prescription', prescription_id=prescription.id) }}" method="post">
+                    <input type="hidden" name="action" value="submit">
+                    <div class="mb-3">
+                        <label class="form-label">处方备注</label>
+                        <textarea class="form-control" name="notes" rows="3" placeholder="处方备注信息">{{ prescription.notes or '' }}</textarea>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success" onclick="return confirm('确定要提交处方吗？提交后将无法修改。')">
+                            <i class="bi bi-check-circle"></i> 提交处方
+                        </button>
+                        <a href="{{ url_for('doctor.prescription_detail', prescription_id=prescription.id) }}" class="btn btn-outline-secondary">
+                            取消
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

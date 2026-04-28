@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}创建医生 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{{ url_for('admin.users') }}" class="btn btn-outline-secondary btn-sm me-2">
+            <i class="bi bi-arrow-left"></i> 返回用户列表
+        </a>
+        <span class="h4"><i class="bi bi-person-plus"></i> 创建医生账户</span>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            <h5 class="card-title mb-4">账户信息</h5>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">用户名 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="username" required placeholder="请输入用户名">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">邮箱 <span class="text-danger">*</span></label>
+                        <input type="email" class="form-control" name="email" required placeholder="请输入邮箱">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">密码 <span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" name="password" required placeholder="请输入密码">
+                    </div>
+                </div>
+            </div>
+
+            <h5 class="card-title mb-4 mt-5">医生信息</h5>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">姓名 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="name" required placeholder="请输入医生姓名">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">科室 <span class="text-danger">*</span></label>
+                        <select class="form-select" name="department_id" required>
+                            <option value="">请选择科室</option>
+                            {% for dept in departments %}
+                            <option value="{{ dept.id }}">{{ dept.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">性别</label>
+                        <select class="form-select" name="gender">
+                            <option value="">请选择</option>
+                            <option value="男">男</option>
+                            <option value="女">女</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">出生日期</label>
+                        <input type="date" class="form-control" name="birthday">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">联系电话</label>
+                        <input type="tel" class="form-control" name="phone" placeholder="请输入联系电话">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">职称</label>
+                        <select class="form-select" name="title">
+                            <option value="">请选择</option>
+                            <option value="住院医师">住院医师</option>
+                            <option value="主治医师">主治医师</option>
+                            <option value="副主任医师">副主任医师</option>
+                            <option value="主任医师">主任医师</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">专业专长</label>
+                        <input type="text" class="form-control" name="specialty" placeholder="专业专长">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">挂号费</label>
+                        <input type="number" class="form-control" name="consultation_fee" step="0.01" min="0" value="0" placeholder="挂号费用">
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="mb-3">
+                        <label class="form-label">个人简介</label>
+                        <textarea class="form-control" name="introduction" rows="3" placeholder="医生个人简介"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-top pt-3">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle"></i> 创建医生账户
+                </button>
+                <a href="{{ url_for('admin.users') }}" class="btn btn-outline-secondary ms-2">
+                    取消
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

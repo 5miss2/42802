@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}我的预约 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">我的预约</h1>
+    <a href="{{ url_for('appointment.create') }}" class="btn btn-primary">
+        <i class="bi bi-calendar-plus"></i> 新预约
+    </a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">状态</label>
+                <select class="form-select" name="status" onchange="this.form.submit()">
+                    <option value="all" {% if current_status == 'all' %}selected{% endif %}>全部</option>
+                    <option value="pending" {% if current_status == 'pending' %}selected{% endif %}>待确认</option>
+                    <option value="confirmed" {% if current_status == 'confirmed' %}selected{% endif %}>已确认</option>
+                    <option value="in_progress" {% if current_status == 'in_progress' %}selected{% endif %}>就诊中</option>
+                    <option value="completed" {% if current_status == 'completed' %}selected{% endif %}>已完成</option>
+                    <option value="cancelled" {% if current_status == 'cancelled' %}selected{% endif %}>已取消</option>
+                </select>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if appointments %}
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>预约号</th>
+                        <th>医生</th>
+                        <th>科室</th>
+                        <th>日期</th>
+                        <th>时段</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in appointments %}
+                    <tr>
+                        <td><strong>{{ appt.appointment_number }}</strong></td>
+                        <td>{{ appt.doctor.name if appt.doctor else '--' }}</td>
+                        <td>{{ appt.doctor.department.name if appt.doctor and appt.doctor.department else '--' }}</td>
+                        <td>{{ appt.appointment_date.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ appt.time_slot }}</td>
+                        <td><span class="badge status-{{ appt.status }}">{{ appt.status }}</span></td>
+                        <td>
+                            <a href="{{ url_for('patient.appointment_detail', appointment_id=appt.id) }}" 
+                               class="btn btn-outline-primary btn-sm">
+                                详情
+                            </a>
+                            {% if appt.status in ['pending', 'confirmed'] %}
+                            <button type="button" class="btn btn-outline-danger btn-sm" 
+                                    data-bs-toggle="modal" data-bs-target="#cancelModal{{ appt.id }}">
+                                取消
+                            </button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    
+                    {% if appt.status in ['pending', 'confirmed'] %}
+                    <div class="modal fade" id="cancelModal{{ appt.id }}" tabindex="-1">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">取消预约</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <form method="post" action="{{ url_for('appointment.cancel', appointment_id=appt.id) }}">
+                                    <div class="modal-body">
+                                        <p>确定要取消预约 <strong>{{ appt.appointment_number }}</strong> 吗？</p>
+                                        <div class="mb-3">
+                                            <label class="form-label">取消原因</label>
+                                            <textarea class="form-control" name="reason" rows="2"></textarea>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                                        <button type="submit" class="btn btn-danger">确认取消</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% if pagination.pages > 1 %}
+<nav aria-label="Page navigation">
+    <ul class="pagination justify-content-center mt-4">
+        {% if pagination.has_prev %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('patient.appointments', page=pagination.prev_num, status=current_status) }}">上一页</a>
+        </li>
+        {% else %}
+        <li class="page-item disabled">
+            <span class="page-link">上一页</span>
+        </li>
+        {% endif %}
+        
+        {% for page_num in pagination.iter_pages() %}
+        {% if page_num %}
+        <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+            <a class="page-link" href="{{ url_for('patient.appointments', page=page_num, status=current_status) }}">{{ page_num }}</a>
+        </li>
+        {% else %}
+        <li class="page-item disabled">
+            <span class="page-link">...</span>
+        </li>
+        {% endif %}
+        {% endfor %}
+        
+        {% if pagination.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('patient.appointments', page=pagination.next_num, status=current_status) }}">下一页</a>
+        </li>
+        {% else %}
+        <li class="page-item disabled">
+            <span class="page-link">下一页</span>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="card">
+    <div class="card-body text-center py-5">
+        <i class="bi bi-calendar-x text-muted" style="font-size: 3rem;"></i>
+        <p class="mt-3 text-muted">暂无预约记录</p>
+        <a href="{{ url_for('appointment.create') }}" class="btn btn-primary mt-2">
+            <i class="bi bi-calendar-plus"></i> 立即预约
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

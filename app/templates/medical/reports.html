@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}报告列表 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-file-earmark-text"></i> 检查报告</h3>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">状态筛选</label>
+                <select class="form-select" name="status" onchange="this.form.submit()">
+                    <option value="all" {% if current_status == 'all' %}selected{% endif %}>全部</option>
+                    <option value="draft" {% if current_status == 'draft' %}selected{% endif %}>草稿</option>
+                    <option value="completed" {% if current_status == 'completed' %}selected{% endif %}>已发布</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <a href="{{ url_for('medical.reports') }}" class="btn btn-outline-secondary">
+                    重置
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>报告编号</th>
+                    <th>检查项目</th>
+                    <th>患者</th>
+                    <th>报告日期</th>
+                    <th>检验技师</th>
+                    <th>审核人</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for report in reports %}
+                <tr>
+                    <td><strong>{{ report.report_number }}</strong></td>
+                    <td>{{ report.examination.exam_name if report.examination else '-' }}</td>
+                    <td>{{ report.patient.name if report.patient else '-' }}</td>
+                    <td>{{ report.report_date.strftime('%Y-%m-%d') if report.report_date else '-' }}</td>
+                    <td>{{ report.technician or '-' }}</td>
+                    <td>{{ report.reviewer or '-' }}</td>
+                    <td>
+                        {% if report.status == 'completed' %}
+                        <span class="badge status-completed">已发布</span>
+                        {% else %}
+                        <span class="badge status-draft">草稿</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('medical.report_detail', report_id=report.id) }}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-eye"></i> 查看
+                        </a>
+                        {% if report.status == 'draft' %}
+                        <a href="{{ url_for('medical.edit_report', report_id=report.id) }}" class="btn btn-sm btn-outline-secondary">
+                            <i class="bi bi-pencil"></i> 编辑
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-5">暂无报告数据</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if pagination.pages > 1 %}
+    <div class="card-footer">
+        <nav>
+            <ul class="pagination justify-content-center mb-0">
+                {% if pagination.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('medical.reports', page=pagination.prev_num, status=current_status) }}">上一页</a>
+                </li>
+                {% endif %}
+                
+                {% for page_num in pagination.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num == pagination.page %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                        {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('medical.reports', page=page_num, status=current_status) }}">{{ page_num }}</a>
+                        </li>
+                        {% endif %}
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if pagination.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('medical.reports', page=pagination.next_num, status=current_status) }}">下一页</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

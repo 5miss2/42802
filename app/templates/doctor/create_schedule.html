@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}添加排班 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{{ url_for('doctor.schedules') }}" class="btn btn-outline-secondary btn-sm me-2">
+            <i class="bi bi-arrow-left"></i> 返回排班列表
+        </a>
+        <span class="h4"><i class="bi bi-calendar-plus"></i> 添加排班</span>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">排班日期 <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" name="schedule_date" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">时段 <span class="text-danger">*</span></label>
+                        <select class="form-select" name="time_slot" required>
+                            <option value="">请选择时段</option>
+                            {% for slot in time_slots %}
+                            <option value="{{ slot }}">{{ slot }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">最大号数</label>
+                        <input type="number" class="form-control" name="max_patients" value="20" min="1" max="100">
+                        <small class="text-muted">默认为20个号</small>
+                    </div>
+                </div>
+            </div>
+            <div class="border-top pt-3">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle"></i> 确认添加
+                </button>
+                <a href="{{ url_for('doctor.schedules') }}" class="btn btn-outline-secondary ms-2">
+                    取消
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var today = new Date();
+    var dateInput = document.querySelector('input[name="schedule_date"]');
+    dateInput.min = today.toISOString().split('T')[0];
+});
+</script>
+{% endblock %}
+{% endblock %}

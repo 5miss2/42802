@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}统计分析 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-graph-up"></i> 统计分析</h3>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card bg-primary text-white">
+            <div class="icon"><i class="bi bi-person-heart"></i></div>
+            <div class="value">{{ total_patients }}</div>
+            <div class="label">总患者数</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-success text-white">
+            <div class="icon"><i class="bi bi-person-badge"></i></div>
+            <div class="value">{{ total_doctors }}</div>
+            <div class="label">医生总数</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-info text-white">
+            <div class="icon"><i class="bi bi-calendar-check"></i></div>
+            <div class="value">{{ total_appointments }}</div>
+            <div class="label">总预约数</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-warning text-white">
+            <div class="icon"><i class="bi bi-calendar-today"></i></div>
+            <div class="value">{{ today_patients }}</div>
+            <div class="label">今日新患者</div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-calendar"></i> 今日预约
+            </div>
+            <div class="card-body text-center">
+                <h2 class="text-primary">{{ today_appointments }}</h2>
+                <p class="text-muted mb-1">今日预约数</p>
+                <p class="text-success mb-0">已完成: {{ today_completed_appointments }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-cash-stack"></i> 本月收入
+            </div>
+            <div class="card-body text-center">
+                <h2 class="text-success">¥{{ '%.2f'|format(this_month_revenue) }}</h2>
+                <p class="text-muted">本月累计收入</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-cash"></i> 本年收入
+            </div>
+            <div class="card-body text-center">
+                <h2 class="text-info">¥{{ '%.2f'|format(this_year_revenue) }}</h2>
+                <p class="text-muted">本年累计收入</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-building"></i> 科室医生统计
+            </div>
+            <div class="card-body">
+                {% if department_stats %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>科室名称</th>
+                                <th class="text-end">医生数量</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for stat in department_stats %}
+                            <tr>
+                                <td>{{ stat.name }}</td>
+                                <td class="text-end">
+                                    <span class="badge bg-primary">{{ stat.doctor_count }}</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">暂无科室数据</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-calendar-check"></i> 预约状态统计
+            </div>
+            <div class="card-body">
+                {% if appointment_by_status %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>状态</th>
+                                <th class="text-end">数量</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for stat in appointment_by_status %}
+                            <tr>
+                                <td>
+                                    {% if stat.status == 'pending' %}
+                                    <span class="badge status-pending">待确认</span>
+                                    {% elif stat.status == 'confirmed' %}
+                                    <span class="badge status-confirmed">已确认</span>
+                                    {% elif stat.status == 'in_progress' %}
+                                    <span class="badge status-in_progress">接诊中</span>
+                                    {% elif stat.status == 'completed' %}
+                                    <span class="badge status-completed">已完成</span>
+                                    {% elif stat.status == 'cancelled' %}
+                                    <span class="badge status-cancelled">已取消</span>
+                                    {% else %}
+                                    {{ stat.status }}
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <span class="badge bg-info">{{ stat.count }}</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">暂无预约数据</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

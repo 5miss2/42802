@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}编辑个人信息 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('patient.profile') }}">个人信息</a></li>
+        <li class="breadcrumb-item active">编辑信息</li>
+    </ol>
+</nav>
+
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-pencil"></i> 编辑个人信息
+    </div>
+    <div class="card-body">
+        <form method="post">
+            <h6 class="border-bottom pb-2 mb-3">基本信息</h6>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">姓名</label>
+                    <input type="text" class="form-control" name="name" value="{{ patient.name }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">性别</label>
+                    <select class="form-select" name="gender">
+                        <option value="">请选择</option>
+                        <option value="男" {% if patient.gender == '男' %}selected{% endif %}>男</option>
+                        <option value="女" {% if patient.gender == '女' %}selected{% endif %}>女</option>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">出生日期</label>
+                    <input type="date" class="form-control" name="birthday" 
+                           value="{{ patient.birthday.strftime('%Y-%m-%d') if patient.birthday else '' }}">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">身份证号</label>
+                    <input type="text" class="form-control" name="id_card" value="{{ patient.id_card or '' }}">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">联系电话</label>
+                    <input type="tel" class="form-control" name="phone" value="{{ patient.phone or '' }}">
+                </div>
+            </div>
+            
+            <h6 class="border-bottom pb-2 mb-3 mt-4">联系信息</h6>
+            <div class="mb-3">
+                <label class="form-label">现住址</label>
+                <input type="text" class="form-control" name="address" value="{{ patient.address or '' }}">
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">紧急联系人</label>
+                    <input type="text" class="form-control" name="emergency_contact" 
+                           value="{{ patient.emergency_contact or '' }}">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">紧急联系电话</label>
+                    <input type="tel" class="form-control" name="emergency_phone" 
+                           value="{{ patient.emergency_phone or '' }}">
+                </div>
+            </div>
+            
+            <h6 class="border-bottom pb-2 mb-3 mt-4">健康信息</h6>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">血型</label>
+                    <select class="form-select" name="blood_type">
+                        <option value="">请选择</option>
+                        <option value="A型" {% if patient.blood_type == 'A型' %}selected{% endif %}>A型</option>
+                        <option value="B型" {% if patient.blood_type == 'B型' %}selected{% endif %}>B型</option>
+                        <option value="AB型" {% if patient.blood_type == 'AB型' %}selected{% endif %}>AB型</option>
+                        <option value="O型" {% if patient.blood_type == 'O型' %}selected{% endif %}>O型</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">过敏史</label>
+                <textarea class="form-control" name="allergy_history" rows="2">{{ patient.allergy_history or '' }}</textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">既往病史</label>
+                <textarea class="form-control" name="past_history" rows="2">{{ patient.past_history or '' }}</textarea>
+            </div>
+            
+            <div class="d-flex justify-content-end">
+                <a href="{{ url_for('patient.profile') }}" class="btn btn-secondary me-2">取消</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> 保存修改
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

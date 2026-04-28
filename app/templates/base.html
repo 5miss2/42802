@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}医院挂号系统{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #0dcaf0;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background-color: #f8f9fa;
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        
+        .sidebar {
+            min-height: calc(100vh - 56px);
+            background-color: #343a40;
+            padding-top: 1rem;
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255,255,255,.75);
+            padding: 0.75rem 1rem;
+            border-radius: 0.25rem;
+            margin-bottom: 0.25rem;
+            transition: all 0.2s;
+        }
+        
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            color: #fff;
+            background-color: rgba(255,255,255,.1);
+        }
+        
+        .sidebar .nav-link i {
+            margin-right: 0.5rem;
+        }
+        
+        .sidebar .dropdown-toggle::after {
+            float: right;
+            margin-top: 0.5rem;
+        }
+        
+        .sidebar .dropdown-menu {
+            background-color: #23272b;
+            border: none;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .sidebar .dropdown-item {
+            color: rgba(255,255,255,.75);
+            padding: 0.5rem 1.5rem;
+        }
+        
+        .sidebar .dropdown-item:hover {
+            color: #fff;
+            background-color: rgba(255,255,255,.1);
+        }
+        
+        .main-content {
+            padding: 1.5rem;
+        }
+        
+        .card {
+            border: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,.05);
+            margin-bottom: 1rem;
+        }
+        
+        .card-header {
+            background-color: #fff;
+            border-bottom: 1px solid rgba(0,0,0,.05);
+            font-weight: 600;
+        }
+        
+        .stat-card {
+            text-align: center;
+            padding: 1.5rem;
+        }
+        
+        .stat-card .icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        
+        .stat-card .label {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        .form-label {
+            font-weight: 500;
+        }
+        
+        .alert {
+            border: none;
+            border-radius: 0.375rem;
+        }
+        
+        .badge {
+            font-size: 0.85em;
+            padding: 0.35em 0.65em;
+        }
+        
+        .page-item.active .page-link {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .login-card {
+            max-width: 400px;
+            margin: 5rem auto;
+        }
+        
+        .register-card {
+            max-width: 500px;
+            margin: 3rem auto;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4rem 0;
+            border-radius: 0.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .feature-card {
+            text-align: center;
+            padding: 2rem 1rem;
+            border-radius: 0.5rem;
+            transition: transform 0.2s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .feature-card i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+        
+        .feature-card h4 {
+            margin-bottom: 0.5rem;
+        }
+        
+        .feature-card p {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .footer {
+            background-color: #343a40;
+            color: rgba(255,255,255,.75);
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+        
+        .footer a {
+            color: rgba(255,255,255,.75);
+            text-decoration: none;
+        }
+        
+        .footer a:hover {
+            color: #fff;
+        }
+        
+        .doctor-card {
+            transition: transform 0.2s;
+        }
+        
+        .doctor-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,.1);
+        }
+        
+        .status-badge {
+            font-size: 0.85em;
+            padding: 0.25em 0.5em;
+        }
+        
+        .status-pending { background-color: #ffc107; color: #000; }
+        .status-confirmed { background-color: #0dcaf0; color: #000; }
+        .status-in_progress { background-color: #6610f2; color: #fff; }
+        .status-completed { background-color: #198754; color: #fff; }
+        .status-cancelled { background-color: #dc3545; color: #fff; }
+        .status-available { background-color: #198754; color: #fff; }
+        .status-occupied { background-color: #dc3545; color: #fff; }
+        .status-maintenance { background-color: #ffc107; color: #000; }
+        .status-paid { background-color: #198754; color: #fff; }
+        .status-submitted { background-color: #0dcaf0; color: #000; }
+        .status-dispensed { background-color: #198754; color: #fff; }
+        .status-draft { background-color: #6c757d; color: #fff; }
+        .status-admitted { background-color: #0dcaf0; color: #000; }
+        .status-discharged { background-color: #198754; color: #fff; }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+            
+            .stat-card .value {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% block navbar %}
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('main.index') }}">
+                <i class="bi bi-hospital"></i> 医院挂号系统
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main.index') }}"><i class="bi bi-house"></i> 首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main.departments') }}"><i class="bi bi-building"></i> 科室</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main.doctors') }}"><i class="bi bi-person-badge"></i> 医生</a>
+                    </li>
+                    {% if current_user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('appointment.create') }}"><i class="bi bi-calendar-plus"></i> 预约挂号</a>
+                    </li>
+                    {% endif %}
+                </ul>
+                <ul class="navbar-nav">
+                    {% if current_user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle"></i> {{ current_user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{{ url_for('main.dashboard') }}"><i class="bi bi-speedometer2"></i> 仪表板</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('auth.profile') }}"><i class="bi bi-person"></i> 个人资料</a></li>
+                            {% if current_user.role == 'patient' %}
+                            <li><a class="dropdown-item" href="{{ url_for('patient.appointments') }}"><i class="bi bi-calendar"></i> 我的预约</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('patient.medical_records') }}"><i class="bi bi-file-medical"></i> 我的病历</a></li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right"></i> 退出登录</a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('auth.login') }}"><i class="bi bi-box-arrow-in-right"></i> 登录</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('auth.register') }}"><i class="bi bi-person-plus"></i> 注册</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+    {% endblock %}
+
+    <div class="container-fluid">
+        <div class="row">
+            {% block sidebar %}
+            {% if current_user.is_authenticated %}
+            <div class="col-md-3 col-lg-2 sidebar d-none d-md-block">
+                <nav class="nav flex-column">
+                    <a class="nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}" href="{{ url_for('main.dashboard') }}">
+                        <i class="bi bi-speedometer2"></i> 仪表板
+                    </a>
+                    
+                    {% if current_user.role == 'patient' %}
+                    <a class="nav-link {% if 'patient' in request.endpoint %}active{% endif %}" href="{{ url_for('patient.profile') }}">
+                        <i class="bi bi-person"></i> 个人信息
+                    </a>
+                    <a class="nav-link {% if 'appointment' in request.endpoint %}active{% endif %}" href="{{ url_for('patient.appointments') }}">
+                        <i class="bi bi-calendar"></i> 我的预约
+                    </a>
+                    <a class="nav-link" href="{{ url_for('patient.medical_records') }}">
+                        <i class="bi bi-file-medical"></i> 就诊记录
+                    </a>
+                    <a class="nav-link" href="{{ url_for('patient.examinations') }}">
+                        <i class="bi bi-clipboard-pulse"></i> 检查报告
+                    </a>
+                    <a class="nav-link" href="{{ url_for('patient.payments') }}">
+                        <i class="bi bi-credit-card"></i> 缴费记录
+                    </a>
+                    {% endif %}
+                    
+                    {% if current_user.role == 'doctor' %}
+                    <a class="nav-link {% if 'doctor' in request.endpoint and 'appointment' not in request.endpoint %}active{% endif %}" href="{{ url_for('doctor.profile') }}">
+                        <i class="bi bi-person-badge"></i> 个人信息
+                    </a>
+                    <a class="nav-link" href="{{ url_for('doctor.schedules') }}">
+                        <i class="bi bi-calendar-week"></i> 排班管理
+                    </a>
+                    <a class="nav-link" href="{{ url_for('doctor.appointments') }}">
+                        <i class="bi bi-calendar"></i> 预约列表
+                    </a>
+                    <a class="nav-link" href="{{ url_for('doctor.medical_records') }}">
+                        <i class="bi bi-file-medical"></i> 病历管理
+                    </a>
+                    {% endif %}
+                    
+                    {% if current_user.role == 'admin' %}
+                    <div class="sidebar-heading px-3 py-2 text-white-50 small">系统管理</div>
+                    <a class="nav-link {% if 'admin' in request.endpoint %}active{% endif %}" href="{{ url_for('admin.index') }}">
+                        <i class="bi bi-speedometer2"></i> 管理仪表板
+                    </a>
+                    <a class="nav-link" href="{{ url_for('admin.users') }}">
+                        <i class="bi bi-people"></i> 用户管理
+                    </a>
+                    <a class="nav-link" href="{{ url_for('admin.departments') }}">
+                        <i class="bi bi-building"></i> 科室管理
+                    </a>
+                    <a class="nav-link" href="{{ url_for('admin.appointments') }}">
+                        <i class="bi bi-calendar"></i> 预约管理
+                    </a>
+                    
+                    <div class="sidebar-heading px-3 py-2 text-white-50 small">业务管理</div>
+                    <a class="nav-link" href="{{ url_for('pharmacy.medications') }}">
+                        <i class="bi bi-capsule"></i> 药品管理
+                    </a>
+                    <a class="nav-link" href="{{ url_for('pharmacy.prescriptions') }}">
+                        <i class="bi bi-receipt"></i> 处方管理
+                    </a>
+                    <a class="nav-link" href="{{ url_for('billing.index') }}">
+                        <i class="bi bi-cash-stack"></i> 缴费管理
+                    </a>
+                    <a class="nav-link" href="{{ url_for('hospitalization.index') }}">
+                        <i class="bi bi-bed"></i> 住院管理
+                    </a>
+                    <a class="nav-link" href="{{ url_for('hospitalization.beds') }}">
+                        <i class="bi bi-list-check"></i> 床位管理
+                    </a>
+                    
+                    <div class="sidebar-heading px-3 py-2 text-white-50 small">数据分析</div>
+                    <a class="nav-link" href="{{ url_for('admin.statistics') }}">
+                        <i class="bi bi-graph-up"></i> 统计分析
+                    </a>
+                    <a class="nav-link" href="{{ url_for('billing.statistics') }}">
+                        <i class="bi bi-piggy-bank"></i> 收入统计
+                    </a>
+                    {% endif %}
+                </nav>
+            </div>
+            {% endif %}
+            {% endblock %}
+
+            <div class="{% if current_user.is_authenticated %}col-md-9 col-lg-10{% else %}col-12{% endif %} main-content">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+
+    {% block footer %}
+    {% if not current_user.is_authenticated %}
+    <footer class="footer mt-auto">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5><i class="bi bi-hospital"></i> 医院挂号系统</h5>
+                    <p class="small">便捷的在线挂号服务，让就医更简单。</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>快速链接</h5>
+                    <ul class="list-unstyled small">
+                        <li><a href="{{ url_for('main.departments') }}">科室介绍</a></li>
+                        <li><a href="{{ url_for('main.doctors') }}">医生团队</a></li>
+                        <li><a href="{{ url_for('auth.register') }}">用户注册</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>联系我们</h5>
+                    <ul class="list-unstyled small">
+                        <li><i class="bi bi-telephone"></i> 电话：400-123-4567</li>
+                        <li><i class="bi bi-envelope"></i> 邮箱：service@hospital.com</li>
+                        <li><i class="bi bi-geo-alt"></i> 地址：医院地址</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="bg-secondary">
+            <p class="text-center small mb-0">&copy; 2024 医院挂号系统. 保留所有权利.</p>
+        </div>
+    </footer>
+    {% endif %}
+    {% endblock %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

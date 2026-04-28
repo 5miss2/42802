@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}检查详情 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{{ url_for('medical.examinations') }}" class="btn btn-outline-secondary btn-sm me-2">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+        <span class="h4"><i class="bi bi-clipboard-pulse"></i> 检查详情</span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> 基本信息
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td style="width: 120px;">检查单号</td>
+                        <td><strong>{{ examination.exam_number }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>患者</td>
+                        <td>{{ examination.patient.name if examination.patient else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>申请医生</td>
+                        <td>{{ examination.doctor.name if examination.doctor else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>检查类型</td>
+                        <td>{{ examination.exam_type or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>检查项目</td>
+                        <td>{{ examination.exam_name }}</td>
+                    </tr>
+                    <tr>
+                        <td>检查日期</td>
+                        <td>{{ examination.exam_date.strftime('%Y-%m-%d') if examination.exam_date else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>检查时间</td>
+                        <td>{{ examination.exam_time.strftime('%H:%M') if examination.exam_time else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>费用</td>
+                        <td><strong class="text-primary">¥{{ '%.2f'|format(examination.fee) if examination.fee else '-' }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>状态</td>
+                        <td>
+                            {% if examination.status == 'pending' %}
+                            <span class="badge status-draft">待检查</span>
+                            {% elif examination.status == 'in_progress' %}
+                            <span class="badge status-submitted">检查中</span>
+                            {% elif examination.status == 'completed' %}
+                            <span class="badge status-completed">已完成</span>
+                            {% elif examination.status == 'cancelled' %}
+                            <span class="badge status-cancelled">已取消</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% if examination.clinical_info %}
+                    <tr>
+                        <td>临床信息</td>
+                        <td>{{ examination.clinical_info }}</td>
+                    </tr>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        {% if report %}
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-file-earmark-text"></i> 检查报告</span>
+                <span class="badge 
+                    {% if report.status == 'completed' %}status-completed{% else %}status-draft{% endif %}">
+                    {% if report.status == 'completed' %}已发布{% else %}草稿{% endif %}
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>报告编号：</strong>{{ report.report_number }}
+                </div>
+                <div class="mb-3">
+                    <strong>报告日期：</strong>{{ report.report_date.strftime('%Y-%m-%d') if report.report_date else '-' }}
+                </div>
+                <div class="mb-3">
+                    <strong>检验技师：</strong>{{ report.technician or '-' }}
+                </div>
+                <div class="mb-3">
+                    <strong>审核人：</strong>{{ report.reviewer or '-' }}
+                </div>
+                <div class="mb-3">
+                    <strong>检查所见：</strong>
+                    <p class="card-text mt-1">{{ report.findings or '无' }}</p>
+                </div>
+                <div class="mb-3">
+                    <strong>诊断印象：</strong>
+                    <p class="card-text mt-1">{{ report.impression or '无' }}</p>
+                </div>
+                <div class="mb-3">
+                    <strong>建议：</strong>
+                    <p class="card-text mt-1">{{ report.recommendations or '无' }}</p>
+                </div>
+                <div class="mt-3">
+                    <a href="{{ url_for('medical.report_detail', report_id=report.id) }}" class="btn btn-outline-primary">
+                        <i class="bi bi-eye"></i> 查看报告
+                    </a>
+                    {% if report.status == 'draft' %}
+                    <a href="{{ url_for('medical.edit_report', report_id=report.id) }}" class="btn btn-primary ms-2">
+                        <i class="bi bi-pencil"></i> 编辑报告
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-file-earmark text-muted" style="font-size: 3rem;"></i>
+                <p class="text-muted mt-3">暂无检查报告</p>
+                {% if examination.status == 'completed' %}
+                <a href="{{ url_for('medical.create_report', exam_id=examination.id) }}" class="btn btn-primary">
+                    <i class="bi bi-file-earmark-plus"></i> 填写报告
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-gear"></i> 状态更新
+    </div>
+    <div class="card-body">
+        <form action="{{ url_for('medical.update_examination_status', exam_id=examination.id) }}" method="post" class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">更新状态</label>
+                <select class="form-select" name="status">
+                    <option value="pending" {% if examination.status == 'pending' %}selected{% endif %}>待检查</option>
+                    <option value="in_progress" {% if examination.status == 'in_progress' %}selected{% endif %}>检查中</option>
+                    <option value="completed" {% if examination.status == 'completed' %}selected{% endif %}>已完成</option>
+                    <option value="cancelled" {% if examination.status == 'cancelled' %}selected{% endif %}>已取消</option>
+                </select>
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle"></i> 更新状态
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

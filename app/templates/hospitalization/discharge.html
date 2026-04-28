@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}出院办理 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{{ url_for('hospitalization.detail', hosp_id=hospitalization.id) }}" class="btn btn-outline-secondary btn-sm me-2">
+            <i class="bi bi-arrow-left"></i> 返回住院详情
+        </a>
+        <span class="h4"><i class="bi bi-person-check"></i> 出院办理</span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> 住院信息
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless table-sm">
+                    <tr>
+                        <td style="width: 120px;"><strong>住院号：</strong></td>
+                        <td>{{ hospitalization.admission_number }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>患者：</strong></td>
+                        <td>{{ hospitalization.patient.name if hospitalization.patient else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>床位：</strong></td>
+                        <td>
+                            {% if hospitalization.bed %}
+                            <span class="badge bg-info">{{ hospitalization.bed.bed_number }}</span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>入院日期：</strong></td>
+                        <td>{{ hospitalization.admission_date.strftime('%Y-%m-%d') if hospitalization.admission_date else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>主治医生：</strong></td>
+                        <td>{{ hospitalization.doctor.name if hospitalization.doctor else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>入院诊断：</strong></td>
+                        <td>{{ hospitalization.admission_diagnosis or '-' }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-4 border-warning">
+            <div class="card-header bg-warning text-white">
+                <i class="bi bi-cash-coin"></i> 费用结算
+            </div>
+            <div class="card-body">
+                <div class="row text-center mb-4">
+                    <div class="col-4">
+                        <div class="h4 text-primary">¥{{ '%.2f'|format(hospitalization.total_amount) }}</div>
+                        <div class="text-muted small">总费用</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="h4 text-success">¥{{ '%.2f'|format(hospitalization.paid_amount) }}</div>
+                        <div class="text-muted small">已支付</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="h4 
+                            {% if hospitalization.total_amount - hospitalization.paid_amount > 0 %}text-danger
+                            {% else %}text-success{% endif %}">
+                            ¥{{ '%.2f'|format(hospitalization.total_amount - hospitalization.paid_amount) }}
+                        </div>
+                        <div class="text-muted small">
+                            {% if hospitalization.total_amount - hospitalization.paid_amount > 0 %}
+                            待支付
+                            {% else %}
+                            已结清
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% if hospitalization.total_amount - hospitalization.paid_amount > 0 %}
+                <div class="alert alert-danger mb-0">
+                    <i class="bi bi-exclamation-triangle"></i> 患者存在未结清费用，请先完成缴费后再办理出院。
+                </div>
+                {% else %}
+                <div class="alert alert-success mb-0">
+                    <i class="bi bi-check-circle"></i> 费用已结清，可以办理出院。
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            <h5 class="card-title mb-4">出院信息</h5>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">出院日期</label>
+                        <input type="date" class="form-control" name="discharge_date">
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">出院诊断</label>
+                        <textarea class="form-control" name="discharge_diagnosis" rows="3" placeholder="请输入出院诊断...">{{ hospitalization.discharge_diagnosis or '' }}</textarea>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">出院小结</label>
+                        <textarea class="form-control" name="discharge_summary" rows="3" placeholder="请输入出院小结...">{{ hospitalization.discharge_summary or '' }}</textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">出院医嘱</label>
+                <textarea class="form-control" name="notes" rows="2" placeholder="出院医嘱或注意事项...">{{ hospitalization.notes or '' }}</textarea>
+            </div>
+
+            <div class="border-top pt-3">
+                {% if hospitalization.total_amount - hospitalization.paid_amount > 0 %}
+                <button type="button" class="btn btn-secondary" disabled>
+                    <i class="bi bi-ban"></i> 费用未结清，无法出院
+                </button>
+                {% else %}
+                <button type="submit" class="btn btn-success" onclick="return confirm('确定要办理出院吗？出院后床位将被释放。')">
+                    <i class="bi bi-check-circle"></i> 确认出院
+                </button>
+                {% endif %}
+                <a href="{{ url_for('hospitalization.detail', hosp_id=hospitalization.id) }}" class="btn btn-outline-secondary ms-2">
+                    取消
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

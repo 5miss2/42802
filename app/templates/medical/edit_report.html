@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}编辑检查报告 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{{ url_for('medical.report_detail', report_id=report.id) }}" class="btn btn-outline-secondary btn-sm me-2">
+            <i class="bi bi-arrow-left"></i> 返回报告详情
+        </a>
+        <span class="h4"><i class="bi bi-pencil"></i> 编辑检查报告</span>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">检验技师</label>
+                        <input type="text" class="form-control" name="technician" value="{{ report.technician or '' }}" placeholder="检验技师姓名">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">审核人</label>
+                        <input type="text" class="form-control" name="reviewer" value="{{ report.reviewer or '' }}" placeholder="审核人姓名">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">报告时间</label>
+                        <input type="time" class="form-control" name="report_time" value="{{ report.report_time.strftime('%H:%M') if report.report_time else '' }}">
+                    </div>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label"><i class="bi bi-search"></i> 检查所见</label>
+                <textarea class="form-control" name="findings" rows="5">{{ report.findings or '' }}</textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label"><i class="bi bi-clipboard-check"></i> 诊断印象</label>
+                <textarea class="form-control" name="impression" rows="4">{{ report.impression or '' }}</textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label"><i class="bi bi-lightbulb"></i> 建议</label>
+                <textarea class="form-control" name="recommendations" rows="3">{{ report.recommendations or '' }}</textarea>
+            </div>
+            <div class="border-top pt-3">
+                <button type="submit" name="action" value="save" class="btn btn-primary">
+                    <i class="bi bi-save"></i> 保存修改
+                </button>
+                <button type="submit" name="action" value="complete" class="btn btn-success ms-2" onclick="return confirm('确定要完成此报告吗？完成后将无法修改。')">
+                    <i class="bi bi-check-circle"></i> 完成并发布
+                </button>
+                <a href="{{ url_for('medical.report_detail', report_id=report.id) }}" class="btn btn-outline-secondary ms-2">
+                    取消
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

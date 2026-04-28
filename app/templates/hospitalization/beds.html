@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}床位管理 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{{ url_for('hospitalization.index') }}" class="btn btn-outline-secondary btn-sm me-2">
+            <i class="bi bi-arrow-left"></i> 返回住院管理
+        </a>
+        <span class="h4"><i class="bi bi-bed"></i> 床位管理</span>
+    </div>
+    <a href="{{ url_for('hospitalization.create_bed') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> 添加床位
+    </a>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-1">总床位数</h6>
+                        <h3 class="mb-0">{{ stats.total_count }}</h3>
+                    </div>
+                    <i class="bi bi-hospital" style="font-size: 2rem; opacity: 0.5;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-1">已占用</h6>
+                        <h3 class="mb-0">{{ stats.occupied_count }}</h3>
+                    </div>
+                    <i class="bi bi-person-fill" style="font-size: 2rem; opacity: 0.5;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-1">可用</h6>
+                        <h3 class="mb-0">{{ stats.available_count }}</h3>
+                    </div>
+                    <i class="bi bi-person-x" style="font-size: 2rem; opacity: 0.5;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-1">使用率</h6>
+                        <h3 class="mb-0">{{ stats.usage_rate }}%</h3>
+                    </div>
+                    <i class="bi bi-percent" style="font-size: 2rem; opacity: 0.5;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">科室筛选</label>
+                <select class="form-select" name="department" onchange="this.form.submit()">
+                    <option value="all" {% if current_dept == 'all' %}selected{% endif %}>全部科室</option>
+                    {% for d in departments %}
+                    <option value="{{ d.id }}" {% if current_dept|int == d.id %}selected{% endif %}>{{ d.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">状态筛选</label>
+                <select class="form-select" name="status" onchange="this.form.submit()">
+                    <option value="all" {% if current_status == 'all' %}selected{% endif %}>全部</option>
+                    <option value="available" {% if current_status == 'available' %}selected{% endif %}>可用</option>
+                    <option value="occupied" {% if current_status == 'occupied' %}selected{% endif %}>已占用</option>
+                    <option value="maintenance" {% if current_status == 'maintenance' %}selected{% endif %}>维护中</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <a href="{{ url_for('hospitalization.beds') }}" class="btn btn-outline-secondary">
+                    重置
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>床位号</th>
+                    <th>科室</th>
+                    <th>房间号</th>
+                    <th>床位类型</th>
+                    <th>当前患者</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for bed in beds %}
+                <tr>
+                    <td><strong>{{ bed.bed_number }}</strong></td>
+                    <td>{{ bed.department.name if bed.department else '-' }}</td>
+                    <td>{{ bed.room_number or '-' }}</td>
+                    <td>{{ bed.bed_type or '-' }}</td>
+                    <td>
+                        {% if bed.current_patient %}
+                        <span class="badge bg-info">{{ bed.current_patient.name }}</span>
+                        {% else %}
+                        <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if bed.is_occupied %}
+                        <span class="badge status-pending">已占用</span>
+                        {% elif bed.status == 'maintenance' %}
+                        <span class="badge bg-warning">维护中</span>
+                        {% else %}
+                        <span class="badge status-completed">可用</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('hospitalization.bed_detail', bed_id=bed.id) }}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        <a href="{{ url_for('hospitalization.edit_bed', bed_id=bed.id) }}" class="btn btn-sm btn-outline-secondary">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-5">暂无床位数据</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if pagination.pages > 1 %}
+    <div class="card-footer">
+        <nav>
+            <ul class="pagination justify-content-center mb-0">
+                {% if pagination.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('hospitalization.beds', page=pagination.prev_num, department=current_dept, status=current_status) }}">上一页</a>
+                </li>
+                {% endif %}
+                
+                {% for page_num in pagination.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num == pagination.page %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                        {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('hospitalization.beds', page=page_num, department=current_dept, status=current_status) }}">{{ page_num }}</a>
+                        </li>
+                        {% endif %}
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if pagination.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('hospitalization.beds', page=pagination.next_num, department=current_dept, status=current_status) }}">下一页</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

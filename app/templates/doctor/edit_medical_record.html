@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}编辑病历 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{{ url_for('doctor.medical_record_detail', record_id=record.id) }}" class="btn btn-outline-secondary btn-sm me-2">
+            <i class="bi bi-arrow-left"></i> 返回病历详情
+        </a>
+        <span class="h4"><i class="bi bi-file-medical"></i> 编辑电子病历</span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label">主诉</label>
+                        <textarea class="form-control" name="chief_complaint" rows="2">{{ record.chief_complaint or '' }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">现病史</label>
+                        <textarea class="form-control" name="present_illness" rows="3">{{ record.present_illness or '' }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">既往史</label>
+                        <textarea class="form-control" name="past_history" rows="2">{{ record.past_history or '' }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">体格检查</label>
+                        <textarea class="form-control" name="physical_examination" rows="3">{{ record.physical_examination or '' }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">诊断</label>
+                        <textarea class="form-control" name="diagnosis" rows="2">{{ record.diagnosis or '' }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">治疗方案</label>
+                        <textarea class="form-control" name="treatment_plan" rows="2">{{ record.treatment_plan or '' }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">备注</label>
+                        <textarea class="form-control" name="notes" rows="2">{{ record.notes or '' }}</textarea>
+                    </div>
+                    <div class="border-top pt-3">
+                        <button type="submit" name="action" value="save" class="btn btn-primary">
+                            <i class="bi bi-save"></i> 保存
+                        </button>
+                        <button type="submit" name="action" value="complete" class="btn btn-success ms-2" onclick="return confirm('确定要完成此病历吗？完成后将无法修改。')">
+                            <i class="bi bi-check-circle"></i> 完成病历
+                        </button>
+                        <a href="{{ url_for('doctor.medical_record_detail', record_id=record.id) }}" class="btn btn-outline-secondary ms-2">
+                            取消
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-receipt"></i> 处方</span>
+                <form action="{{ url_for('doctor.create_prescription', record_id=record.id) }}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-sm btn-primary">
+                        <i class="bi bi-plus"></i> 开处方
+                    </button>
+                </form>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for prescription in record.prescriptions %}
+                <div class="list-group-item">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ prescription.prescription_number }}</strong>
+                            <br><small class="text-muted">{{ prescription.prescription_date.strftime('%Y-%m-%d') }}</small>
+                        </div>
+                        <div>
+                            <a href="{{ url_for('doctor.prescription_detail', prescription_id=prescription.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            {% if prescription.status in ['pending', 'draft'] %}
+                            <a href="{{ url_for('doctor.edit_prescription', prescription_id=prescription.id) }}" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="list-group-item text-center text-muted py-3">
+                    暂无处方
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-clipboard-pulse"></i> 检查申请
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('doctor.create_examination', record_id=record.id) }}" method="post">
+                    <div class="mb-2">
+                        <label class="form-label small">检查类型</label>
+                        <select class="form-select form-select-sm" name="exam_type">
+                            <option value="血液检查">血液检查</option>
+                            <option value="影像检查">影像检查</option>
+                            <option value="心电图">心电图</option>
+                            <option value="B超">B超</option>
+                            <option value="CT">CT</option>
+                            <option value="MRI">MRI</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small">检查项目</label>
+                        <input type="text" class="form-control form-control-sm" name="exam_name" placeholder="检查项目名称">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small">费用</label>
+                        <input type="number" class="form-control form-control-sm" name="fee" placeholder="0.00" step="0.01" min="0">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small">临床信息</label>
+                        <textarea class="form-control form-control-sm" name="clinical_info" rows="2" placeholder="相关临床信息"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-primary w-100">
+                        <i class="bi bi-plus"></i> 申请检查
+                    </button>
+                </form>
+            </div>
+            {% set exams = record.examinations.all() %}
+            {% if exams %}
+            <div class="list-group list-group-flush">
+                {% for exam in exams %}
+                <div class="list-group-item">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ exam.exam_name }}</strong>
+                            <br><small class="text-muted">{{ exam.exam_date.strftime('%Y-%m-%d') }}</small>
+                        </div>
+                        <span class="badge 
+                            {% if exam.status == 'completed' %}status-completed
+                            {% elif exam.status == 'in_progress' %}status-submitted
+                            {% else %}status-draft{% endif %}">
+                            {% if exam.status == 'completed' %}已完成
+                            {% elif exam.status == 'in_progress' %}检查中
+                            {% else %}待检查{% endif %}
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

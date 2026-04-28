@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}缴费详情 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{{ url_for('billing.index') }}" class="btn btn-outline-secondary btn-sm me-2">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+        <span class="h4"><i class="bi bi-receipt"></i> 缴费详情</span>
+    </div>
+    <div>
+        {% if payment.status == 'pending' %}
+        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#payModal">
+            <i class="bi bi-credit-card"></i> 支付
+        </button>
+        {% endif %}
+    </div>
+</div>
+
+{% if payment.status == 'pending' %}
+<div class="modal fade" id="payModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">确认支付</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="payForm" action="{{ url_for('billing.pay', pay_id=payment.id) }}" method="post">
+                    <p>确认支付以下费用：</p>
+                    <p class="text-muted">缴费编号：{{ payment.payment_number }}</p>
+                    <p class="h4 text-primary">金额：¥{{ '%.2f'|format(payment.amount) }}</p>
+                    <div class="mb-3">
+                        <label class="form-label">支付方式</label>
+                        <select class="form-select" name="payment_method" required>
+                            <option value="">请选择支付方式</option>
+                            <option value="现金">现金</option>
+                            <option value="微信支付">微信支付</option>
+                            <option value="支付宝">支付宝</option>
+                            <option value="银行卡">银行卡</option>
+                            <option value="医保">医保</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="submit" form="payForm" class="btn btn-success">确认支付</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> 基本信息
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless table-sm">
+                    <tr>
+                        <td style="width: 120px;"><strong>缴费编号：</strong></td>
+                        <td>{{ payment.payment_number }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>患者：</strong></td>
+                        <td>{{ payment.patient.name if payment.patient else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>缴费类型：</strong></td>
+                        <td>{{ payment.payment_type_display }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>关联预约：</strong></td>
+                        <td>{{ payment.appointment.appointment_number if payment.appointment else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>创建时间：</strong></td>
+                        <td>{{ payment.created_at.strftime('%Y-%m-%d %H:%M') if payment.created_at else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>状态：</strong></td>
+                        <td>
+                            {% if payment.status == 'pending' %}
+                            <span class="badge status-pending">待支付</span>
+                            {% elif payment.status == 'paid' %}
+                            <span class="badge status-completed">已支付</span>
+                            {% elif payment.status == 'refunded' %}
+                            <span class="badge bg-warning">已退款</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-cash-coin"></i> 支付信息
+            </div>
+            <div class="card-body">
+                <div class="row text-center mb-4">
+                    <div class="col-12">
+                        <div class="h1 text-primary">¥{{ '%.2f'|format(payment.amount) }}</div>
+                        <div class="text-muted">支付金额</div>
+                    </div>
+                </div>
+                <table class="table table-borderless table-sm">
+                    <tr>
+                        <td style="width: 120px;"><strong>支付方式：</strong></td>
+                        <td>{{ payment.payment_method or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>支付时间：</strong></td>
+                        <td>{{ payment.paid_at.strftime('%Y-%m-%d %H:%M') if payment.paid_at else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>交易流水号：</strong></td>
+                        <td>{{ payment.transaction_id or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>备注：</strong></td>
+                        <td>{{ payment.notes or '-' }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if payment.description %}
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-file-text"></i> 费用描述
+    </div>
+    <div class="card-body">
+        <p class="mb-0">{{ payment.description }}</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

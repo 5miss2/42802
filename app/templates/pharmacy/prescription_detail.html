@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}处方详情 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{{ url_for('pharmacy.prescriptions') }}" class="btn btn-outline-secondary btn-sm me-2">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+        <span class="h4"><i class="bi bi-receipt"></i> 处方详情</span>
+    </div>
+    <div>
+        {% if prescription.status == 'pending' %}
+        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#dispenseModal">
+            <i class="bi bi-handbag"></i> 发药
+        </button>
+        {% endif %}
+    </div>
+</div>
+
+{% if prescription.status == 'pending' %}
+<div class="modal fade" id="dispenseModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">确认发药</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>确定要为此处方发药吗？</p>
+                <p class="text-muted">处方编号：{{ prescription.prescription_number }}</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <form action="{{ url_for('pharmacy.dispense_prescription', pres_id=prescription.id) }}" method="post">
+                    <button type="submit" class="btn btn-success">确认发药</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> 处方信息
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless table-sm">
+                    <tr>
+                        <td style="width: 120px;"><strong>处方编号：</strong></td>
+                        <td>{{ prescription.prescription_number }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>患者：</strong></td>
+                        <td>{{ prescription.patient.name if prescription.patient else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>开方医生：</strong></td>
+                        <td>{{ prescription.doctor.name if prescription.doctor else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>就诊科室：</strong></td>
+                        <td>{{ prescription.doctor.department.name if prescription.doctor and prescription.doctor.department else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>开方时间：</strong></td>
+                        <td>{{ prescription.created_at.strftime('%Y-%m-%d %H:%M') if prescription.created_at else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>状态：</strong></td>
+                        <td>
+                            {% if prescription.status == 'pending' %}
+                            <span class="badge status-pending">待发药</span>
+                            {% elif prescription.status == 'dispensed' %}
+                            <span class="badge status-completed">已发药</span>
+                            {% elif prescription.status == 'cancelled' %}
+                            <span class="badge bg-secondary">已取消</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-cash-coin"></i> 费用信息
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <div class="h3 text-primary">¥{{ '%.2f'|format(prescription.total_amount) }}</div>
+                        <div class="text-muted small">处方总金额</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="h3 text-info">{{ prescription.items|length }}</div>
+                        <div class="text-muted small">药品数量</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="bi bi-capsule"></i> 药品明细
+    </div>
+    <div class="card-body">
+        {% if prescription.items %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>药品名称</th>
+                    <th>规格</th>
+                    <th>数量</th>
+                    <th>单价</th>
+                    <th>小计</th>
+                    <th>用法用量</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in prescription.items %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>
+                        {{ item.medication.name if item.medication else '药品已删除' }}
+                        {% if item.medication and item.medication.is_prescription %}
+                        <span class="badge bg-danger ms-1">处方药</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ item.medication.unit if item.medication else '-' }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>¥{{ '%.2f'|format(item.price) }}</td>
+                    <td><strong class="text-primary">¥{{ '%.2f'|format(item.quantity * item.price) }}</strong></td>
+                    <td>{{ item.dosage or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr class="table-active">
+                    <td colspan="5" class="text-end"><strong>总计：</strong></td>
+                    <td colspan="2"><strong class="text-primary h5">¥{{ '%.2f'|format(prescription.total_amount) }}</strong></td>
+                </tr>
+            </tfoot>
+        </table>
+        {% else %}
+        <p class="text-muted text-center py-3">暂无药品明细</p>
+        {% endif %}
+    </div>
+</div>
+
+{% if prescription.notes %}
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-chat-left-text"></i> 医嘱/备注
+    </div>
+    <div class="card-body">
+        <p class="mb-0">{{ prescription.notes }}</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
