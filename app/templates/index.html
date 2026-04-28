@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="hero-section text-center">
+    <h1 class="display-4">欢迎使用医院挂号系统</h1>
+    <p class="lead mt-3">便捷的在线挂号服务，让就医更简单</p>
+    <div class="mt-4">
+        {% if not current_user.is_authenticated %}
+        <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg me-2">
+            <i class="bi bi-person-plus"></i> 立即注册
+        </a>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg">
+            <i class="bi bi-box-arrow-in-right"></i> 用户登录
+        </a>
+        {% else %}
+        <a href="{{ url_for('appointment.create') }}" class="btn btn-light btn-lg me-2">
+            <i class="bi bi-calendar-plus"></i> 预约挂号
+        </a>
+        <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-light btn-lg">
+            <i class="bi bi-speedometer2"></i> 进入系统
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-md-4">
+        <div class="card feature-card">
+            <i class="bi bi-calendar-check"></i>
+            <h4>在线预约</h4>
+            <p>足不出户，轻松预约专家号，节省排队时间</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card feature-card">
+            <i class="bi bi-file-text"></i>
+            <h4>电子病历</h4>
+            <p>随时查看就诊记录，方便医生了解病史</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card feature-card">
+            <i class="bi bi-credit-card"></i>
+            <h4>在线缴费</h4>
+            <p>支持多种支付方式，快捷便利</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-person-badge"></i> 推荐医生</span>
+        <a href="{{ url_for('main.doctors') }}" class="btn btn-outline-primary btn-sm">查看全部</a>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            {% for i in range(4) %}
+            <div class="col-md-3">
+                <div class="card doctor-card">
+                    <div class="card-body text-center">
+                        <div class="rounded-circle bg-primary text-white mx-auto mb-3" style="width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; font-size: 2rem;">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+                        <h5 class="card-title">医生 {{ i+1 }}</h5>
+                        <p class="card-text text-muted">主任医师</p>
+                        <p class="card-text small">内科 | 心血管专业</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-building"></i> 热门科室</span>
+        <a href="{{ url_for('main.departments') }}" class="btn btn-outline-primary btn-sm">查看全部</a>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            {% for dept in ['内科', '外科', '儿科', '妇产科', '眼科', '耳鼻喉科'] %}
+            <div class="col-md-2 col-sm-4 col-6 mb-3">
+                <div class="card text-center p-3">
+                    <i class="bi bi-heart-pulse text-primary" style="font-size: 2rem;"></i>
+                    <p class="mb-0 mt-2">{{ dept }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}预约挂号 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">预约挂号</h1>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-calendar-plus"></i> 选择预约信息
+    </div>
+    <div class="card-body">
+        <form method="post" id="appointmentForm">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">选择科室 <span class="text-danger">*</span></label>
+                    <select class="form-select" id="departmentSelect" name="department_id" required>
+                        <option value="">请选择科室</option>
+                        {% for dept in departments %}
+                        <option value="{{ dept.id }}" {% if selected_department == dept.id %}selected{% endif %}>
+                            {{ dept.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">选择医生 <span class="text-danger">*</span></label>
+                    <select class="form-select" id="doctorSelect" name="doctor_id" required>
+                        <option value="">请先选择科室</option>
+                        {% for doc in doctors %}
+                        <option value="{{ doc.id }}" {% if selected_doctor == doc.id %}selected{% endif %}>
+                            {{ doc.name }} - {{ doc.title or '医师' }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">预约日期 <span class="text-danger">*</span></label>
+                    <input type="date" class="form-control" id="dateInput" name="appointment_date" required
+                           min="{{ now().strftime('%Y-%m-%d') }}">
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">时段 <span class="text-danger">*</span></label>
+                    <select class="form-select" id="timeSlotSelect" name="time_slot" required>
+                        <option value="">请选择时段</option>
+                        {% for slot in time_slots %}
+                        <option value="{{ slot }}">{{ slot }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">排班</label>
+                    <select class="form-select" id="scheduleSelect" name="schedule_id">
+                        <option value="">无排班限制</option>
+                        {% for sched in schedules %}
+                        <option value="{{ sched.id }}">
+                            {{ sched.time_slot }} (剩余{{ sched.max_patients - sched.booked_patients }}号)
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">急诊</label>
+                    <div class="form-check mt-2">
+                        <input class="form-check-input" type="checkbox" id="urgentCheck" name="is_urgent">
+                        <label class="form-check-label text-danger" for="urgentCheck">
+                            <i class="bi bi-exclamation-triangle"></i> 紧急就诊
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">症状描述</label>
+                <textarea class="form-control" name="symptoms" rows="3" 
+                          placeholder="请简要描述您的症状，帮助医生提前了解病情..."></textarea>
+            </div>
+            
+            <div class="d-flex justify-content-end">
+                <a href="{{ url_for('patient.appointments') }}" class="btn btn-secondary me-2">取消</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-calendar-check"></i> 确认预约
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header">
+        <i class="bi bi-info-circle"></i> 预约须知
+    </div>
+    <div class="card-body">
+        <ol class="small text-muted">
+            <li>请提前15分钟到达医院，凭预约号取号就诊</li>
+            <li>如需取消预约，请提前24小时操作</li>
+            <li>爽约3次将限制预约功能</li>
+            <li>如有疑问，请拨打服务热线：400-123-4567</li>
+        </ol>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('departmentSelect').addEventListener('change', function() {
+    const deptId = this.value;
+    const doctorSelect = document.getElementById('doctorSelect');
+    
+    doctorSelect.innerHTML = '<option value="">加载中...</option>';
+    
+    if (deptId) {
+        fetch(`/appointment/api/doctors/${deptId}`)
+            .then(response => response.json())
+            .then(doctors => {
+                doctorSelect.innerHTML = '<option value="">请选择医生</option>';
+                doctors.forEach(doc => {
+                    const option = document.createElement('option');
+                    option.value = doc.id;
+                    option.textContent = `${doc.name} - ${doc.title || '医师'}`;
+                    doctorSelect.appendChild(option);
+                });
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                doctorSelect.innerHTML = '<option value="">加载失败，请重试</option>';
+            });
+    } else {
+        doctorSelect.innerHTML = '<option value="">请先选择科室</option>';
+    }
+});
+</script>
+{% endblock %}

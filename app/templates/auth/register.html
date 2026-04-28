@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}注册 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="register-card">
+    <div class="card">
+        <div class="card-header text-center">
+            <h4><i class="bi bi-person-plus"></i> 用户注册</h4>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                <h6 class="border-bottom pb-2 mb-3">账号信息</h6>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">用户名 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="username" placeholder="请输入用户名" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">邮箱 <span class="text-danger">*</span></label>
+                        <input type="email" class="form-control" name="email" placeholder="请输入邮箱" required>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">密码 <span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" name="password" placeholder="请输入密码" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">确认密码 <span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" name="confirm_password" placeholder="请再次输入密码" required>
+                    </div>
+                </div>
+                
+                <h6 class="border-bottom pb-2 mb-3 mt-4">个人信息</h6>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">真实姓名</label>
+                        <input type="text" class="form-control" name="name" placeholder="请输入真实姓名">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">性别</label>
+                        <select class="form-select" name="gender">
+                            <option value="">请选择</option>
+                            <option value="男">男</option>
+                            <option value="女">女</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">出生日期</label>
+                        <input type="date" class="form-control" name="birthday">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">联系电话</label>
+                        <input type="tel" class="form-control" name="phone" placeholder="请输入手机号">
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100 mt-3">
+                    <i class="bi bi-person-plus"></i> 立即注册
+                </button>
+            </form>
+        </div>
+        <div class="card-footer text-center">
+            <p class="mb-0">已有账户？<a href="{{ url_for('auth.login') }}">立即登录</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
