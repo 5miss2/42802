@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}用户详情 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{{ url_for('admin.users') }}" class="btn btn-outline-secondary btn-sm me-2">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+        <span class="h4"><i class="bi bi-person"></i> 用户详情</span>
+    </div>
+    {% if user.id != current_user.id %}
+    <div>
+        <form action="{{ url_for('admin.toggle_user_status', user_id=user.id) }}" method="post" class="d-inline">
+            {% if user.is_active %}
+            <button type="submit" class="btn btn-warning btn-sm" onclick="return confirm('确定要禁用此用户吗？')">
+                <i class="bi bi-ban"></i> 禁用账户
+            </button>
+            {% else %}
+            <button type="submit" class="btn btn-success btn-sm" onclick="return confirm('确定要启用此用户吗？')">
+                <i class="bi bi-check-circle"></i> 启用账户
+            </button>
+            {% endif %}
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-person-circle"></i> 基本信息
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td style="width: 120px;">用户名</td>
+                        <td><strong>{{ user.username }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>邮箱</td>
+                        <td>{{ user.email }}</td>
+                    </tr>
+                    <tr>
+                        <td>角色</td>
+                        <td>
+                            {% if user.role == 'admin' %}
+                            <span class="badge bg-danger">管理员</span>
+                            {% elif user.role == 'doctor' %}
+                            <span class="badge bg-primary">医生</span>
+                            {% else %}
+                            <span class="badge bg-secondary">患者</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>状态</td>
+                        <td>
+                            {% if user.is_active %}
+                            <span class="badge bg-success">正常</span>
+                            {% else %}
+                            <span class="badge bg-danger">已禁用</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>注册时间</td>
+                        <td>{{ user.created_at.strftime('%Y-%m-%d %H:%M') if user.created_at else '-' }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        {% if user.role == 'admin' and user.id != current_user.id %}
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-shield-lock"></i> 角色管理
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('admin.change_user_role', user_id=user.id) }}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">更改角色</label>
+                        <select class="form-select" name="role">
+                            <option value="patient" {% if user.role == 'patient' %}selected{% endif %}>患者</option>
+                            <option value="doctor" {% if user.role == 'doctor' %}selected{% endif %}>医生</option>
+                            <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>管理员</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary" onclick="return confirm('确定要更改此用户的角色吗？')">
+                        <i class="bi bi-check"></i> 确认更改
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-6">
+        {% if patient %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-person-heart"></i> 患者信息
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td style="width: 120px;">患者编号</td>
+                        <td><strong>{{ patient.patient_number }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>姓名</td>
+                        <td>{{ patient.name }}</td>
+                    </tr>
+                    <tr>
+                        <td>性别</td>
+                        <td>{{ patient.gender or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>生日</td>
+                        <td>{{ patient.birthday.strftime('%Y-%m-%d') if patient.birthday else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>电话</td>
+                        <td>{{ patient.phone or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>血型</td>
+                        <td>{{ patient.blood_type or '-' }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if doctor %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-person-badge"></i> 医生信息
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td style="width: 120px;">姓名</td>
+                        <td><strong>{{ doctor.name }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>职称</td>
+                        <td>{{ doctor.title or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>专长</td>
+                        <td>{{ doctor.specialty or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>挂号费</td>
+                        <td>¥{{ doctor.consultation_fee }}</td>
+                    </tr>
+                    <tr>
+                        <td>状态</td>
+                        <td>
+                            {% if doctor.is_available %}
+                            <span class="badge bg-success">接诊中</span>
+                            {% else %}
+                            <span class="badge bg-secondary">停诊</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}医生信息 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-person-badge"></i> 医生信息</h3>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <div class="rounded-circle bg-primary text-white mx-auto mb-3" style="width: 120px; height: 120px; display: flex; align-items: center; justify-content: center; font-size: 3rem;">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+                <h4>{{ doctor.name }}</h4>
+                <p class="text-muted">{{ doctor.title or '医生' }}</p>
+                <p class="text-muted mb-2">{{ department.name if department else '' }}</p>
+                <span class="badge 
+                    {% if doctor.is_available %}bg-success{% else %}bg-secondary{% endif %}">
+                    {% if doctor.is_available %}接诊中{% else %}停诊{% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> 基本信息
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td style="width: 150px;">姓名</td>
+                        <td><strong>{{ doctor.name }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>性别</td>
+                        <td>{{ doctor.gender or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>出生日期</td>
+                        <td>{{ doctor.birthday.strftime('%Y-%m-%d') if doctor.birthday else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>联系电话</td>
+                        <td>{{ doctor.phone or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>职称</td>
+                        <td>{{ doctor.title or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>专长</td>
+                        <td>{{ doctor.specialty or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>挂号费</td>
+                        <td><strong class="text-primary">¥{{ '%.2f'|format(doctor.consultation_fee) }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>简介</td>
+                        <td>{{ doctor.introduction or '-' }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

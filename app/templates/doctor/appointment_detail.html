@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}预约详情 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{{ url_for('doctor.appointments') }}" class="btn btn-outline-secondary btn-sm me-2">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+        <span class="h4"><i class="bi bi-calendar-check"></i> 预约详情</span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> 预约信息
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td style="width: 120px;">预约号</td>
+                        <td><strong>{{ appointment.appointment_number }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>预约日期</td>
+                        <td>{{ appointment.appointment_date.strftime('%Y-%m-%d') if appointment.appointment_date else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>时段</td>
+                        <td>{{ appointment.time_slot }}</td>
+                    </tr>
+                    <tr>
+                        <td>号数</td>
+                        <td>{{ appointment.queue_number or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>是否加急</td>
+                        <td>
+                            {% if appointment.is_urgent %}
+                            <span class="badge bg-danger">是</span>
+                            {% else %}
+                            <span class="text-muted">否</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>状态</td>
+                        <td>
+                            {% if appointment.status == 'pending' %}
+                            <span class="badge status-pending">待确认</span>
+                            {% elif appointment.status == 'confirmed' %}
+                            <span class="badge status-confirmed">已确认</span>
+                            {% elif appointment.status == 'in_progress' %}
+                            <span class="badge status-in_progress">接诊中</span>
+                            {% elif appointment.status == 'completed' %}
+                            <span class="badge status-completed">已完成</span>
+                            {% elif appointment.status == 'cancelled' %}
+                            <span class="badge status-cancelled">已取消</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>症状描述</td>
+                        <td>{{ appointment.symptoms or '-' }}</td>
+                    </tr>
+                    {% if appointment.cancellation_reason %}
+                    <tr>
+                        <td>取消原因</td>
+                        <td class="text-danger">{{ appointment.cancellation_reason }}</td>
+                    </tr>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-person-heart"></i> 患者信息
+            </div>
+            <div class="card-body">
+                {% if appointment.patient %}
+                <table class="table table-borderless">
+                    <tr>
+                        <td style="width: 120px;">患者编号</td>
+                        <td><strong>{{ appointment.patient.patient_number }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>姓名</td>
+                        <td>{{ appointment.patient.name }}</td>
+                    </tr>
+                    <tr>
+                        <td>性别</td>
+                        <td>{{ appointment.patient.gender or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>电话</td>
+                        <td>{{ appointment.patient.phone or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>血型</td>
+                        <td>{{ appointment.patient.blood_type or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>过敏史</td>
+                        <td>{{ appointment.patient.allergy_history or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>既往史</td>
+                        <td>{{ appointment.patient.past_history or '-' }}</td>
+                    </tr>
+                </table>
+                {% else %}
+                <p class="text-muted">患者信息不存在</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="bi bi-person"></i> 操作
+    </div>
+    <div class="card-body">
+        {% if appointment.status == 'pending' %}
+        <form action="{{ url_for('appointment.confirm', appointment_id=appointment.id) }}" method="post" class="d-inline">
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-check-circle"></i> 确认预约
+            </button>
+        </form>
+        {% endif %}
+
+        {% if appointment.status == 'confirmed' %}
+        <form action="{{ url_for('doctor.start_appointment', appointment_id=appointment.id) }}" method="post" class="d-inline">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-play-circle"></i> 开始接诊
+            </button>
+        </form>
+        {% endif %}
+
+        {% if appointment.status in ['pending', 'confirmed'] %}
+        <form action="{{ url_for('appointment.cancel', appointment_id=appointment.id) }}" method="post" class="d-inline ms-2">
+            <div class="d-inline-block" style="width: 300px;">
+                <input type="text" class="form-control form-control-sm d-inline-block" name="reason" placeholder="取消原因" style="width: 200px;">
+                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('确定要取消此预约吗？')">
+                    <i class="bi bi-x-circle"></i> 取消预约
+                </button>
+            </div>
+        </form>
+        {% endif %}
+
+        {% if medical_record %}
+        <a href="{{ url_for('doctor.medical_record_detail', record_id=medical_record.id) }}" class="btn btn-outline-primary">
+            <i class="bi bi-file-medical"></i> 查看病历
+        </a>
+        {% elif appointment.status == 'in_progress' %}
+        <a href="{{ url_for('doctor.create_medical_record', appointment_id=appointment.id) }}" class="btn btn-primary">
+            <i class="bi bi-file-medical"></i> 创建病历
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}预约挂号 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-calendar-plus"></i> 预约挂号</h3>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-8 offset-md-2">
+                <form action="{{ url_for('appointment.create') }}" method="get" class="mb-4">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">选择科室</label>
+                                <select class="form-select" name="department_id" id="department_select" onchange="this.form.submit()">
+                                    <option value="">请选择科室</option>
+                                    {% for dept in departments %}
+                                    <option value="{{ dept.id }}" {% if selected_department == dept.id %}selected{% endif %}>{{ dept.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">选择医生</label>
+                                <select class="form-select" name="doctor_id" id="doctor_select" onchange="this.form.submit()">
+                                    <option value="">请选择医生</option>
+                                    {% for doctor in doctors %}
+                                    <option value="{{ doctor.id }}" {% if selected_doctor == doctor.id %}selected{% endif %}>
+                                        {{ doctor.name }} - {{ doctor.title or '医生' }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                {% if schedules %}
+                <h5 class="mb-3">可预约排班</h5>
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>日期</th>
+                                <th>时段</th>
+                                <th>已预约/最大</th>
+                                <th>剩余</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for schedule in schedules %}
+                            <tr>
+                                <td>{{ schedule.schedule_date.strftime('%Y-%m-%d') }}</td>
+                                <td>{{ schedule.time_slot }}</td>
+                                <td>{{ schedule.booked_patients }} / {{ schedule.max_patients }}</td>
+                                <td>
+                                    {% set remaining = schedule.max_patients - schedule.booked_patients %}
+                                    {% if remaining > 0 %}
+                                    <span class="text-success">{{ remaining }}</span>
+                                    {% else %}
+                                    <span class="text-danger">已满</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if remaining > 0 %}
+                                    <form action="{{ url_for('appointment.create') }}" method="post">
+                                        <input type="hidden" name="doctor_id" value="{{ selected_doctor }}">
+                                        <input type="hidden" name="schedule_id" value="{{ schedule.id }}">
+                                        <input type="hidden" name="appointment_date" value="{{ schedule.schedule_date.strftime('%Y-%m-%d') }}">
+                                        <input type="hidden" name="time_slot" value="{{ schedule.time_slot }}">
+                                        <button type="submit" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-check-circle"></i> 预约
+                                        </button>
+                                    </form>
+                                    {% else %}
+                                    <span class="text-muted">已满</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% elif selected_department %}
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> 该科室暂无可预约的排班
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

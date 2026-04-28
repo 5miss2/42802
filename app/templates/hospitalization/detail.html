@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block title %}住院详情 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{{ url_for('hospitalization.index') }}" class="btn btn-outline-secondary btn-sm me-2">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+        <span class="h4"><i class="bi bi-hospital"></i> 住院详情</span>
+    </div>
+    <div>
+        {% if hospitalization.status == 'admitted' %}
+        <a href="{{ url_for('hospitalization.discharge', hosp_id=hospitalization.id) }}" class="btn btn-success me-2">
+            <i class="bi bi-person-check"></i> 办理出院
+        </a>
+        <a href="{{ url_for('hospitalization.transfer_bed', hosp_id=hospitalization.id) }}" class="btn btn-outline-warning">
+            <i class="bi bi-arrow-left-right"></i> 转床
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> 住院信息
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless table-sm">
+                    <tr>
+                        <td style="width: 120px;"><strong>住院号：</strong></td>
+                        <td>{{ hospitalization.admission_number }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>患者：</strong></td>
+                        <td>{{ hospitalization.patient.name if hospitalization.patient else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>床位：</strong></td>
+                        <td>
+                            {% if hospitalization.bed %}
+                            <span class="badge bg-info">{{ hospitalization.bed.bed_number }}</span>
+                            <span class="text-muted">
+                                ({{ hospitalization.bed.department.name if hospitalization.bed.department else '-' }} - 
+                                {{ hospitalization.bed.room_number or '无房间' }})
+                            </span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>入院日期：</strong></td>
+                        <td>{{ hospitalization.admission_date.strftime('%Y-%m-%d') if hospitalization.admission_date else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>预计出院：</strong></td>
+                        <td>{{ hospitalization.expected_discharge_date.strftime('%Y-%m-%d') if hospitalization.expected_discharge_date else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>实际出院：</strong></td>
+                        <td>{{ hospitalization.actual_discharge_date.strftime('%Y-%m-%d') if hospitalization.actual_discharge_date else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>状态：</strong></td>
+                        <td>
+                            {% if hospitalization.status == 'admitted' %}
+                            <span class="badge status-confirmed">在院</span>
+                            {% elif hospitalization.status == 'discharged' %}
+                            <span class="badge status-completed">已出院</span>
+                            {% elif hospitalization.status == 'transferred' %}
+                            <span class="badge bg-info">已转院</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-person-heart"></i> 患者信息
+            </div>
+            <div class="card-body">
+                {% if hospitalization.patient %}
+                <table class="table table-borderless table-sm">
+                    <tr>
+                        <td style="width: 120px;"><strong>姓名：</strong></td>
+                        <td>{{ hospitalization.patient.name }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>性别：</strong></td>
+                        <td>{{ hospitalization.patient.gender or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>年龄：</strong></td>
+                        <td>{{ hospitalization.patient.age or '-' }} 岁</td>
+                    </tr>
+                    <tr>
+                        <td><strong>身份证：</strong></td>
+                        <td>{{ hospitalization.patient.id_card or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>电话：</strong></td>
+                        <td>{{ hospitalization.patient.phone or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>地址：</strong></td>
+                        <td>{{ hospitalization.patient.address or '-' }}</td>
+                    </tr>
+                </table>
+                {% else %}
+                <p class="text-muted text-center py-3">患者信息不存在</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="bi bi-file-medical"></i> 诊断信息
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h6 class="text-primary">入院诊断</h6>
+                <p class="card-text">{{ hospitalization.admission_diagnosis or '暂无' }}</p>
+            </div>
+            <div class="col-md-6">
+                <h6 class="text-primary">出院诊断</h6>
+                <p class="card-text">{{ hospitalization.discharge_diagnosis or '暂无' }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-person-check"></i> 主治医生
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless table-sm">
+                    <tr>
+                        <td style="width: 120px;"><strong>主治医生：</strong></td>
+                        <td>{{ hospitalization.doctor.name if hospitalization.doctor else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>科室：</strong></td>
+                        <td>{{ hospitalization.doctor.department.name if hospitalization.doctor and hospitalization.doctor.department else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>职称：</strong></td>
+                        <td>{{ hospitalization.doctor.title if hospitalization.doctor else '-' }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-cash-coin"></i> 费用信息
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <div class="h4 text-primary">¥{{ '%.2f'|format(hospitalization.total_amount) }}</div>
+                        <div class="text-muted small">总费用</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="h4 text-warning">¥{{ '%.2f'|format(hospitalization.paid_amount) }}</div>
+                        <div class="text-muted small">已支付</div>
+                    </div>
+                </div>
+                <hr>
+                <div class="row text-center">
+                    <div class="col-12">
+                        <div class="h4 
+                            {% if hospitalization.total_amount - hospitalization.paid_amount > 0 %}text-danger
+                            {% else %}text-success{% endif %}">
+                            ¥{{ '%.2f'|format(hospitalization.total_amount - hospitalization.paid_amount) }}
+                        </div>
+                        <div class="text-muted small">
+                            {% if hospitalization.total_amount - hospitalization.paid_amount > 0 %}
+                            待支付
+                            {% else %}
+                            已结清
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if hospitalization.notes or hospitalization.discharge_summary %}
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-chat-left-text"></i> 备注信息
+    </div>
+    <div class="card-body">
+        {% if hospitalization.notes %}
+        <div class="mb-3">
+            <h6 class="text-primary">住院备注</h6>
+            <p class="card-text">{{ hospitalization.notes }}</p>
+        </div>
+        {% endif %}
+        {% if hospitalization.discharge_summary %}
+        <div>
+            <h6 class="text-primary">出院小结</h6>
+            <p class="card-text">{{ hospitalization.discharge_summary }}</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

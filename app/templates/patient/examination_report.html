@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}检查报告 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{{ url_for('patient.examinations') }}" class="btn btn-outline-secondary btn-sm me-2">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+        <span class="h4"><i class="bi bi-file-earmark-text"></i> 检查报告</span>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="bi bi-info-circle"></i> 检查基本信息
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3">
+                <strong>检查单号：</strong>{{ examination.exam_number }}
+            </div>
+            <div class="col-md-3">
+                <strong>检查类型：</strong>{{ examination.exam_type or '-' }}
+            </div>
+            <div class="col-md-3">
+                <strong>检查项目：</strong>{{ examination.exam_name }}
+            </div>
+            <div class="col-md-3">
+                <strong>检查日期：</strong>{{ examination.exam_date.strftime('%Y-%m-%d') if examination.exam_date else '-' }}
+            </div>
+        </div>
+        <div class="row mt-2">
+            <div class="col-md-3">
+                <strong>申请医生：</strong>{{ examination.doctor.name if examination.doctor else '-' }}
+            </div>
+            <div class="col-md-3">
+                <strong>检查费用：</strong>¥{{ '%.2f'|format(examination.fee) if examination.fee else '-' }}
+            </div>
+            <div class="col-md-6">
+                <strong>临床信息：</strong>{{ examination.clinical_info or '-' }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-file-earmark-text"></i> 检查报告</span>
+        <span class="badge 
+            {% if report.status == 'completed' %}status-completed{% else %}status-draft{% endif %}">
+            {% if report.status == 'completed' %}已发布{% else %}草稿{% endif %}
+        </span>
+    </div>
+    <div class="card-body">
+        <div class="row mb-3">
+            <div class="col-md-3">
+                <strong>报告编号：</strong>{{ report.report_number }}
+            </div>
+            <div class="col-md-3">
+                <strong>报告日期：</strong>{{ report.report_date.strftime('%Y-%m-%d') if report.report_date else '-' }}
+            </div>
+            <div class="col-md-3">
+                <strong>检验技师：</strong>{{ report.technician or '-' }}
+            </div>
+            <div class="col-md-3">
+                <strong>审核人：</strong>{{ report.reviewer or '-' }}
+            </div>
+        </div>
+        <hr>
+        <div class="mb-4">
+            <label class="form-label fw-bold"><i class="bi bi-search"></i> 检查所见</label>
+            <div class="card bg-light p-3">
+                <p class="mb-0" style="white-space: pre-wrap;">{{ report.findings or '无' }}</p>
+            </div>
+        </div>
+        <div class="mb-4">
+            <label class="form-label fw-bold"><i class="bi bi-clipboard-check"></i> 诊断印象</label>
+            <div class="card bg-light p-3">
+                <p class="mb-0" style="white-space: pre-wrap;">{{ report.impression or '无' }}</p>
+            </div>
+        </div>
+        <div class="mb-4">
+            <label class="form-label fw-bold"><i class="bi bi-lightbulb"></i> 建议</label>
+            <div class="card bg-light p-3">
+                <p class="mb-0" style="white-space: pre-wrap;">{{ report.recommendations or '无' }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer text-end text-muted">
+        报告生成时间：{{ report.created_at.strftime('%Y-%m-%d %H:%M') if report.created_at else '-' }}
+    </div>
+</div>
+{% endblock %}

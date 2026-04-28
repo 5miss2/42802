@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}病历详情 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{{ url_for('patient.medical_records') }}" class="btn btn-outline-secondary btn-sm me-2">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+        <span class="h4"><i class="bi bi-file-medical"></i> 病历详情</span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-file-medical"></i> 病历信息</span>
+                <span class="badge 
+                    {% if record.status == 'completed' %}status-completed{% else %}status-draft{% endif %}">
+                    {% if record.status == 'completed' %}已完成{% else %}草稿{% endif %}
+                </span>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td style="width: 120px;">病历号</td>
+                        <td><strong>{{ record.record_number }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>就诊日期</td>
+                        <td>{{ record.visit_date.strftime('%Y-%m-%d') if record.visit_date else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>就诊医生</td>
+                        <td>{{ record.doctor.name if record.doctor else '-' }}</td>
+                    </tr>
+                </table>
+                <hr>
+                <div class="mb-3">
+                    <label class="form-label fw-bold"><i class="bi bi-person-voice"></i> 主诉</label>
+                    <p class="card-text">{{ record.chief_complaint or '-' }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold"><i class="bi bi-clipboard2-pulse"></i> 现病史</label>
+                    <p class="card-text">{{ record.present_illness or '-' }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold"><i class="bi bi-clock-history"></i> 既往史</label>
+                    <p class="card-text">{{ record.past_history or '-' }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold"><i class="bi bi-person-check"></i> 体格检查</label>
+                    <p class="card-text">{{ record.physical_examination or '-' }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold"><i class="bi bi-stethoscope"></i> 诊断</label>
+                    <p class="card-text">{{ record.diagnosis or '-' }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold"><i class="bi bi-clipboard-check"></i> 治疗方案</label>
+                    <p class="card-text">{{ record.treatment_plan or '-' }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold"><i class="bi bi-journal-text"></i> 备注</label>
+                    <p class="card-text">{{ record.notes or '-' }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        {% if prescriptions %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-receipt"></i> 处方记录
+            </div>
+            <div class="list-group list-group-flush">
+                {% for prescription in prescriptions %}
+                <div class="list-group-item">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ prescription.prescription_number }}</strong>
+                            <br><small class="text-muted">{{ prescription.prescription_date.strftime('%Y-%m-%d') }}</small>
+                        </div>
+                        <span class="badge 
+                            {% if prescription.status == 'dispensed' %}status-dispensed
+                            {% elif prescription.status == 'submitted' %}status-submitted
+                            {% else %}status-draft{% endif %}">
+                            {% if prescription.status == 'dispensed' %}已配药
+                            {% elif prescription.status == 'submitted' %}已提交
+                            {% elif prescription.status == 'cancelled' %}已取消
+                            {% else %}待提交{% endif %}
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if examinations %}
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-clipboard-pulse"></i> 检查记录
+            </div>
+            <div class="list-group list-group-flush">
+                {% for exam in examinations %}
+                <div class="list-group-item">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ exam.exam_name }}</strong>
+                            <br><small class="text-muted">{{ exam.exam_date.strftime('%Y-%m-%d') }}</small>
+                        </div>
+                        <span class="badge 
+                            {% if exam.status == 'completed' %}status-completed
+                            {% elif exam.status == 'in_progress' %}status-pending
+                            {% else %}status-draft{% endif %}">
+                            {% if exam.status == 'completed' %}已完成
+                            {% elif exam.status == 'in_progress' %}检查中
+                            {% elif exam.status == 'cancelled' %}已取消
+                            {% else %}待检查{% endif %}
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}创建病历 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{{ url_for('doctor.appointment_detail', appointment_id=appointment.id) }}" class="btn btn-outline-secondary btn-sm me-2">
+            <i class="bi bi-arrow-left"></i> 返回预约详情
+        </a>
+        <span class="h4"><i class="bi bi-file-medical"></i> 创建电子病历</span>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="bi bi-info-circle"></i> 患者信息
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3">
+                <strong>患者：</strong>{{ appointment.patient.name if appointment.patient else '-' }}
+            </div>
+            <div class="col-md-3">
+                <strong>性别：</strong>{{ appointment.patient.gender if appointment.patient else '-' }}
+            </div>
+            <div class="col-md-3">
+                <strong>年龄：</strong>
+                {% if appointment.patient and appointment.patient.birthday %}
+                    {% set today = date.today() %}
+                    {{ today.year - appointment.patient.birthday.year }}岁
+                {% else %}
+                    -
+                {% endif %}
+            </div>
+            <div class="col-md-3">
+                <strong>预约号：</strong>{{ appointment.appointment_number }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            <div class="mb-3">
+                <label class="form-label">主诉</label>
+                <textarea class="form-control" name="chief_complaint" rows="2" placeholder="患者就诊的主要原因"></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">现病史</label>
+                <textarea class="form-control" name="present_illness" rows="3" placeholder="患者当前病情的详细描述"></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">既往史</label>
+                <textarea class="form-control" name="past_history" rows="2" placeholder="患者过去的疾病史"></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">体格检查</label>
+                <textarea class="form-control" name="physical_examination" rows="3" placeholder="体格检查结果"></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">诊断</label>
+                <textarea class="form-control" name="diagnosis" rows="2" placeholder="诊断结果"></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">治疗方案</label>
+                <textarea class="form-control" name="treatment_plan" rows="2" placeholder="治疗方案和建议"></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">备注</label>
+                <textarea class="form-control" name="notes" rows="2" placeholder="其他备注信息"></textarea>
+            </div>
+            <div class="border-top pt-3">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> 保存病历
+                </button>
+                <a href="{{ url_for('doctor.appointment_detail', appointment_id=appointment.id) }}" class="btn btn-outline-secondary ms-2">
+                    取消
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

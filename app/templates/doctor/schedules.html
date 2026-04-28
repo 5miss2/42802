@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}排班管理 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-calendar-week"></i> 排班管理</h3>
+    <a href="{{ url_for('doctor.create_schedule') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> 添加排班
+    </a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">开始日期</label>
+                <input type="date" class="form-control" name="start_date" value="{{ start_date or '' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">结束日期</label>
+                <input type="date" class="form-control" name="end_date" value="{{ end_date or '' }}">
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="bi bi-search"></i> 查询
+                </button>
+                <a href="{{ url_for('doctor.schedules') }}" class="btn btn-outline-secondary">
+                    重置
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>排班日期</th>
+                    <th>时段</th>
+                    <th>最大号数</th>
+                    <th>已预约</th>
+                    <th>剩余</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for schedule in schedules %}
+                <tr>
+                    <td>{{ schedule.schedule_date.strftime('%Y-%m-%d') }}</td>
+                    <td>{{ schedule.time_slot }}</td>
+                    <td>{{ schedule.max_patients }}</td>
+                    <td>{{ schedule.booked_patients }}</td>
+                    <td>
+                        {% set remaining = schedule.max_patients - schedule.booked_patients %}
+                        {% if remaining > 0 %}
+                        <span class="text-success">{{ remaining }}</span>
+                        {% else %}
+                        <span class="text-danger">{{ remaining }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if schedule.status == 'available' %}
+                        <span class="badge status-available">可预约</span>
+                        {% else %}
+                        <span class="badge status-maintenance">暂停</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if schedule.booked_patients == 0 %}
+                        <form action="#" method="post" class="d-inline">
+                            <button type="button" class="btn btn-sm btn-outline-danger" disabled>
+                                <i class="bi bi-trash"></i> 删除
+                            </button>
+                        </form>
+                        {% else %}
+                        <span class="text-muted small">已有预约</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-5">暂无排班数据</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if pagination.pages > 1 %}
+    <div class="card-footer">
+        <nav>
+            <ul class="pagination justify-content-center mb-0">
+                {% if pagination.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('doctor.schedules', page=pagination.prev_num, start_date=start_date, end_date=end_date) }}">上一页</a>
+                </li>
+                {% endif %}
+                
+                {% for page_num in pagination.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num == pagination.page %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                        {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('doctor.schedules', page=page_num, start_date=start_date, end_date=end_date) }}">{{ page_num }}</a>
+                        </li>
+                        {% endif %}
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if pagination.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('doctor.schedules', page=pagination.next_num, start_date=start_date, end_date=end_date) }}">下一页</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

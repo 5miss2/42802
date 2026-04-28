@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}床位详情 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{{ url_for('hospitalization.beds') }}" class="btn btn-outline-secondary btn-sm me-2">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+        <span class="h4"><i class="bi bi-bed"></i> 床位详情</span>
+    </div>
+    <a href="{{ url_for('hospitalization.edit_bed', bed_id=bed.id) }}" class="btn btn-primary">
+        <i class="bi bi-pencil"></i> 编辑床位
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> 基本信息
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless table-sm">
+                    <tr>
+                        <td style="width: 120px;"><strong>床位号：</strong></td>
+                        <td><strong class="h5">{{ bed.bed_number }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>所属科室：</strong></td>
+                        <td>{{ bed.department.name if bed.department else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>房间号：</strong></td>
+                        <td>{{ bed.room_number or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>床位类型：</strong></td>
+                        <td>{{ bed.bed_type or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>位置描述：</strong></td>
+                        <td>{{ bed.location or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>状态：</strong></td>
+                        <td>
+                            {% if bed.is_occupied %}
+                            <span class="badge status-pending">已占用</span>
+                            {% elif bed.status == 'maintenance' %}
+                            <span class="badge bg-warning">维护中</span>
+                            {% else %}
+                            <span class="badge status-completed">可用</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-cash-coin"></i> 费用信息
+            </div>
+            <div class="card-body">
+                <div class="row text-center mb-4">
+                    <div class="col-4">
+                        <div class="h4 text-primary">¥{{ '%.2f'|format(bed.daily_rate) }}</div>
+                        <div class="text-muted small">每日费用</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="h4 text-info">¥{{ '%.2f'|format(bed.weekly_rate) }}</div>
+                        <div class="text-muted small">每周费用</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="h4 text-warning">¥{{ '%.2f'|format(bed.monthly_rate) }}</div>
+                        <div class="text-muted small">每月费用</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="bi bi-person-heart"></i> 当前使用情况
+    </div>
+    <div class="card-body">
+        {% if bed.current_patient %}
+        <table class="table table-borderless table-sm">
+            <tr>
+                <td style="width: 120px;"><strong>当前患者：</strong></td>
+                <td>
+                    <strong>{{ bed.current_patient.name }}</strong>
+                    <span class="badge bg-info ms-2">在院</span>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>入院日期：</strong></td>
+                <td>{{ bed.current_hospitalization.admission_date.strftime('%Y-%m-%d') if bed.current_hospitalization and bed.current_hospitalization.admission_date else '-' }}</td>
+            </tr>
+            <tr>
+                <td><strong>主治医生：</strong></td>
+                <td>{{ bed.current_hospitalization.doctor.name if bed.current_hospitalization and bed.current_hospitalization.doctor else '-' }}</td>
+            </tr>
+            <tr>
+                <td><strong>入院诊断：</strong></td>
+                <td>{{ bed.current_hospitalization.admission_diagnosis or '-' }}</td>
+            </tr>
+        </table>
+        {% else %}
+        <div class="text-center py-4">
+            <i class="bi bi-person-x" style="font-size: 3rem; color: #ccc;"></i>
+            <p class="text-muted mt-2 mb-0">床位未被占用</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if bed.notes %}
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-chat-left-text"></i> 备注信息
+    </div>
+    <div class="card-body">
+        <p class="mb-0">{{ bed.notes }}</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

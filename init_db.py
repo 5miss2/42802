@@ -1,7 +1,6 @@
 import os
 import sys
 from datetime import date, datetime, timedelta
-from werkzeug.security import generate_password_hash
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -46,10 +45,10 @@ with app.app_context():
         admin = User(
             username='admin',
             email='admin@hospital.com',
-            password_hash=generate_password_hash('admin123'),
             role='admin',
             is_active=True
         )
+        admin.set_password('admin123')
         db.session.add(admin)
         db.session.commit()
         print("管理员账户已创建: admin / admin123")
@@ -64,10 +63,10 @@ with app.app_context():
         doctor_user1 = User(
             username='doctor1',
             email='doctor1@hospital.com',
-            password_hash=generate_password_hash('doctor123'),
             role='doctor',
             is_active=True
         )
+        doctor_user1.set_password('doctor123')
         db.session.add(doctor_user1)
         db.session.flush()
         
@@ -91,10 +90,10 @@ with app.app_context():
         doctor_user2 = User(
             username='doctor2',
             email='doctor2@hospital.com',
-            password_hash=generate_password_hash('doctor123'),
             role='doctor',
             is_active=True
         )
+        doctor_user2.set_password('doctor123')
         db.session.add(doctor_user2)
         db.session.flush()
         
@@ -119,10 +118,10 @@ with app.app_context():
         patient_user1 = User(
             username='patient1',
             email='patient1@hospital.com',
-            password_hash=generate_password_hash('patient123'),
             role='patient',
             is_active=True
         )
+        patient_user1.set_password('patient123')
         db.session.add(patient_user1)
         db.session.flush()
         

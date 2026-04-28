@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}缴费统计 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-bar-chart"></i> 缴费统计</h3>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-1">今日收入</h6>
+                        <h3 class="mb-0">¥{{ '%.2f'|format(stats.today_amount) }}</h3>
+                    </div>
+                    <i class="bi bi-calendar-day" style="font-size: 2rem; opacity: 0.5;"></i>
+                </div>
+                <p class="card-text mt-2 mb-0" style="opacity: 0.8;">
+                    笔数：<strong>{{ stats.today_count }}</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-1">本周收入</h6>
+                        <h3 class="mb-0">¥{{ '%.2f'|format(stats.week_amount) }}</h3>
+                    </div>
+                    <i class="bi bi-calendar-week" style="font-size: 2rem; opacity: 0.5;"></i>
+                </div>
+                <p class="card-text mt-2 mb-0" style="opacity: 0.8;">
+                    笔数：<strong>{{ stats.week_count }}</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-1">本月收入</h6>
+                        <h3 class="mb-0">¥{{ '%.2f'|format(stats.month_amount) }}</h3>
+                    </div>
+                    <i class="bi bi-calendar-month" style="font-size: 2rem; opacity: 0.5;"></i>
+                </div>
+                <p class="card-text mt-2 mb-0" style="opacity: 0.8;">
+                    笔数：<strong>{{ stats.month_count }}</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-1">累计总收入</h6>
+                        <h3 class="mb-0">¥{{ '%.2f'|format(stats.total_amount) }}</h3>
+                    </div>
+                    <i class="bi bi-cash-coin" style="font-size: 2rem; opacity: 0.5;"></i>
+                </div>
+                <p class="card-text mt-2 mb-0" style="opacity: 0.8;">
+                    笔数：<strong>{{ stats.total_count }}</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-pie-chart"></i> 按类型统计
+            </div>
+            <div class="card-body">
+                {% if stats.by_type %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>类型</th>
+                                <th>笔数</th>
+                                <th>金额</th>
+                                <th>占比</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in stats.by_type %}
+                            <tr>
+                                <td>{{ item.type_name }}</td>
+                                <td>{{ item.count }}</td>
+                                <td><strong class="text-primary">¥{{ '%.2f'|format(item.amount) }}</strong></td>
+                                <td>
+                                    {% if stats.total_amount > 0 %}
+                                    {{ '%.1f'|format(item.amount / stats.total_amount * 100) }}%
+                                    {% else %}
+                                    0%
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">暂无数据</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-credit-card"></i> 按支付方式统计
+            </div>
+            <div class="card-body">
+                {% if stats.by_method %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>支付方式</th>
+                                <th>笔数</th>
+                                <th>金额</th>
+                                <th>占比</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in stats.by_method %}
+                            <tr>
+                                <td>{{ item.method or '其他' }}</td>
+                                <td>{{ item.count }}</td>
+                                <td><strong class="text-primary">¥{{ '%.2f'|format(item.amount) }}</strong></td>
+                                <td>
+                                    {% if stats.total_amount > 0 %}
+                                    {{ '%.1f'|format(item.amount / stats.total_amount * 100) }}%
+                                    {% else %}
+                                    0%
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">暂无数据</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-hourglass-split"></i> 待处理缴费
+    </div>
+    <div class="card-body">
+        <div class="row text-center mb-4">
+            <div class="col-4">
+                <div class="h3 text-warning">{{ stats.pending_count }}</div>
+                <div class="text-muted small">待支付笔数</div>
+            </div>
+            <div class="col-4">
+                <div class="h3 text-danger">¥{{ '%.2f'|format(stats.pending_amount) }}</div>
+                <div class="text-muted small">待支付金额</div>
+            </div>
+            <div class="col-4">
+                <div class="h3 text-success">{{ stats.refund_count }}</div>
+                <div class="text-muted small">退款笔数</div>
+            </div>
+        </div>
+        {% if pending_payments %}
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>缴费编号</th>
+                        <th>患者</th>
+                        <th>类型</th>
+                        <th>金额</th>
+                        <th>创建时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in pending_payments %}
+                    <tr>
+                        <td>{{ p.payment_number }}</td>
+                        <td>{{ p.patient.name if p.patient else '-' }}</td>
+                        <td>{{ p.payment_type_display }}</td>
+                        <td><strong class="text-primary">¥{{ '%.2f'|format(p.amount) }}</strong></td>
+                        <td>{{ p.created_at.strftime('%Y-%m-%d %H:%M') if p.created_at else '-' }}</td>
+                        <td>
+                            <a href="{{ url_for('billing.detail', pay_id=p.id) }}" class="btn btn-sm btn-outline-primary">
+                                查看
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center py-3">暂无待支付缴费</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}我的缴费 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-credit-card"></i> 缴费记录</h3>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">状态筛选</label>
+                <select class="form-select" name="status" onchange="this.form.submit()">
+                    <option value="all" {% if current_status == 'all' %}selected{% endif %}>全部</option>
+                    <option value="pending" {% if current_status == 'pending' %}selected{% endif %}>待支付</option>
+                    <option value="paid" {% if current_status == 'paid' %}selected{% endif %}>已支付</option>
+                    <option value="cancelled" {% if current_status == 'cancelled' %}selected{% endif %}>已取消</option>
+                </select>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>缴费单号</th>
+                    <th>费用类型</th>
+                    <th>金额</th>
+                    <th>支付方式</th>
+                    <th>状态</th>
+                    <th>创建时间</th>
+                    <th>支付时间</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for payment in payments %}
+                <tr>
+                    <td><strong>{{ payment.payment_number }}</strong></td>
+                    <td>
+                        {% if payment.payment_type == 'appointment' %}挂号费
+                        {% elif payment.payment_type == 'prescription' %}药品费
+                        {% elif payment.payment_type == 'examination' %}检查费
+                        {% elif payment.payment_type == 'hospitalization' %}住院费
+                        {% elif payment.payment_type == 'other' %}其他费用
+                        {% else %}{{ payment.payment_type }}
+                        {% endif %}
+                    </td>
+                    <td><strong class="text-primary">¥{{ '%.2f'|format(payment.amount) }}</strong></td>
+                    <td>{{ payment.payment_method or '-' }}</td>
+                    <td>
+                        {% if payment.status == 'paid' %}
+                        <span class="badge status-paid">已支付</span>
+                        {% elif payment.status == 'cancelled' %}
+                        <span class="badge status-cancelled">已取消</span>
+                        {% else %}
+                        <span class="badge status-draft">待支付</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ payment.created_at.strftime('%Y-%m-%d %H:%M') if payment.created_at else '-' }}</td>
+                    <td>{{ payment.paid_at.strftime('%Y-%m-%d %H:%M') if payment.paid_at else '-' }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-5">暂无缴费记录</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if pagination.pages > 1 %}
+    <div class="card-footer">
+        <nav>
+            <ul class="pagination justify-content-center mb-0">
+                {% if pagination.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('patient.payments', page=pagination.prev_num, status=current_status) }}">上一页</a>
+                </li>
+                {% endif %}
+                
+                {% for page_num in pagination.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num == pagination.page %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                        {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('patient.payments', page=page_num, status=current_status) }}">{{ page_num }}</a>
+                        </li>
+                        {% endif %}
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if pagination.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('patient.payments', page=pagination.next_num, status=current_status) }}">下一页</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}药品详情 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{{ url_for('pharmacy.medications') }}" class="btn btn-outline-secondary btn-sm me-2">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+        <span class="h4"><i class="bi bi-capsule"></i> 药品详情</span>
+    </div>
+    <a href="{{ url_for('pharmacy.edit_medication', med_id=medication.id) }}" class="btn btn-primary">
+        <i class="bi bi-pencil"></i> 编辑药品
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> 基本信息
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td style="width: 150px;">药品编码</td>
+                        <td><strong>{{ medication.code }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>药品名称</td>
+                        <td>{{ medication.name }}</td>
+                    </tr>
+                    <tr>
+                        <td>通用名</td>
+                        <td>{{ medication.generic_name or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>分类</td>
+                        <td>{{ medication.category or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>生产厂家</td>
+                        <td>{{ medication.manufacturer or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>规格</td>
+                        <td>{{ medication.unit }}</td>
+                    </tr>
+                    <tr>
+                        <td>单价</td>
+                        <td><strong class="text-primary h5">¥{{ '%.2f'|format(medication.price) }}</strong></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-box-seam"></i> 库存信息
+            </div>
+            <div class="card-body">
+                <div class="row text-center mb-4">
+                    <div class="col-4">
+                        <div class="h3 text-primary">{{ medication.stock_quantity }}</div>
+                        <div class="text-muted small">当前库存</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="h3 text-warning">{{ medication.minimum_stock }}</div>
+                        <div class="text-muted small">最低库存</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="h3 
+                            {% if medication.stock_quantity <= medication.minimum_stock %}text-danger{% else %}text-success{% endif %}">
+                            {{ medication.stock_quantity - medication.minimum_stock }}
+                        </div>
+                        <div class="text-muted small">可用余量</div>
+                    </div>
+                </div>
+                <div class="d-grid gap-2">
+                    {% if medication.stock_quantity <= medication.minimum_stock %}
+                    <div class="alert alert-danger mb-0">
+                        <i class="bi bi-exclamation-triangle"></i> 库存不足，需要补货
+                    </div>
+                    {% else %}
+                    <div class="alert alert-success mb-0">
+                        <i class="bi bi-check-circle"></i> 库存充足
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-gear"></i> 状态设置
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td style="width: 150px;">是否处方药</td>
+                        <td>
+                            {% if medication.is_prescription %}
+                            <span class="badge bg-danger">是</span>
+                            {% else %}
+                            <span class="badge bg-success">否</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>是否可用</td>
+                        <td>
+                            {% if medication.is_active %}
+                            <span class="badge bg-success">可用</span>
+                            {% else %}
+                            <span class="badge bg-secondary">停用</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> 用药说明
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>用法用量：</strong>
+                    <p class="card-text mt-1">{{ medication.usage_instructions or '暂无' }}</p>
+                </div>
+                <div class="mb-3">
+                    <strong>副作用：</strong>
+                    <p class="card-text mt-1">{{ medication.side_effects or '暂无' }}</p>
+                </div>
+                <div class="mb-3">
+                    <strong>禁忌症：</strong>
+                    <p class="card-text mt-1">{{ medication.contraindications or '暂无' }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

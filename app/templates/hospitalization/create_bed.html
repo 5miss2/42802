@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}添加床位 - 医院挂号系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{{ url_for('hospitalization.beds') }}" class="btn btn-outline-secondary btn-sm me-2">
+            <i class="bi bi-arrow-left"></i> 返回床位管理
+        </a>
+        <span class="h4"><i class="bi bi-plus-circle"></i> 添加床位</span>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    <h5 class="card-title mb-4">基本信息</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">床位号 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="bed_number" required placeholder="例如：内科-101-01">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">所属科室 <span class="text-danger">*</span></label>
+                                <select class="form-select" name="department_id" required>
+                                    <option value="">请选择科室</option>
+                                    {% for d in departments %}
+                                    <option value="{{ d.id }}">{{ d.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">房间号</label>
+                                <input type="text" class="form-control" name="room_number" placeholder="例如：101室">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">床位类型</label>
+                                <select class="form-select" name="bed_type">
+                                    <option value="">请选择类型</option>
+                                    <option value="普通病房">普通病房</option>
+                                    <option value="VIP病房">VIP病房</option>
+                                    <option value="重症监护">重症监护(ICU)</option>
+                                    <option value="儿科病房">儿科病房</option>
+                                    <option value="产科病房">产科病房</option>
+                                    <option value="隔离病房">隔离病房</option>
+                                    <option value="其他">其他</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">位置描述</label>
+                        <input type="text" class="form-control" name="location" placeholder="位置描述">
+                    </div>
+
+                    <h5 class="card-title mb-4 mt-5">费用设置</h5>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label">每日费用</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">¥</span>
+                                    <input type="number" class="form-control" name="daily_rate" step="0.01" min="0" value="0" placeholder="0.00">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label">每周费用</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">¥</span>
+                                    <input type="number" class="form-control" name="weekly_rate" step="0.01" min="0" value="0" placeholder="0.00">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label">每月费用</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">¥</span>
+                                    <input type="number" class="form-control" name="monthly_rate" step="0.01" min="0" value="0" placeholder="0.00">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h5 class="card-title mb-4 mt-5">其他信息</h5>
+                    <div class="mb-3">
+                        <label class="form-label">状态</label>
+                        <select class="form-select" name="status">
+                            <option value="available">可用</option>
+                            <option value="maintenance">维护中</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">备注</label>
+                        <textarea class="form-control" name="notes" rows="2" placeholder="备注信息"></textarea>
+                    </div>
+
+                    <div class="border-top pt-3">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> 创建床位
+                        </button>
+                        <a href="{{ url_for('hospitalization.beds') }}" class="btn btn-outline-secondary ms-2">
+                            取消
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
